@@ -4,13 +4,27 @@ const City = preload("res://city.gd")
 func _init():
 	var c = City.new()
 	c.start(8,2)
+	assert(c.jobs.is_empty())
+	c.start(8,3)
 	c.start(8,0)
-	assert(c.cash==98 and c.jobs.size()==1)
+	assert(c.cash==106 and c.jobs.size()==1)
 	c.advance()
+	assert(c.jobs[8][1]==1)
 	c.advance()
-	assert(c.jobs[8][1]==1 and not c.built[8][2])
-	c.advance()
-	assert(c.built[8][2] and not c.jobs.has(8) and c.income()==18)
+	assert(c.built[8][3] and not c.jobs.has(8))
+	var low=City.new()
+	var high=City.new()
+	low.tax=0
+	high.tax=2
+	assert(high.income()>low.income())
+	var saw_project=false
+	for t in 8:
+		low.advance()
+		high.advance()
+		if low.projects.size(): saw_project=true
+	assert(saw_project and low.expansion.max()>0)
+	assert(low.investment[4]>high.investment[4])
+	print("Centro investment: ",low.investment[4]," vs ",high.investment[4])
 	assert(c.health[8]<48 and c.growth[8]<25 and c.growth[4]>78)
 	var old=c.health[8]
 	c.start(8,5)
@@ -46,5 +60,15 @@ func _init():
 	crisis.health.fill(15)
 	crisis.advance()
 	assert(crisis.ending()!="")
+	var industrial=City.new()
+	industrial.deals=[0,1]
+	industrial.tax=0
+	industrial.b[5]=[18,54,85]
+	industrial.investment[5]=85
+	industrial.advance()
+	assert(industrial.projects[5]==[2,2,3])
+	industrial.advance()
+	industrial.advance()
+	assert(industrial.acquisitions[5]==[2])
 	print("PASS")
 	quit()
