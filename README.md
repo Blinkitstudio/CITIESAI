@@ -36,3 +36,9 @@ En democracia necesitás 60% de aprobación al finalizar el trimestre 16. En dic
 ## Pruebas
 
 Desde la raíz, ejecutá `godot --headless --script test_city.gd --quit-after 3` y comprobá que aparezca `PASS`.
+
+## Ambiente
+
+El botón central del mapa alterna entre ciclo automático (96 segundos), día fijo y noche fija. El reloj es visual. Cada trimestre cambia la estación siguiendo el calendario austral. En invierno se cubren los techos y se encienden las chimeneas residenciales. Puerto emite humo todo el año y las obras levantan polvo.
+
+La adaptación 2D de NUAR usa la transición de luz de terreno.gd, el balanceo y la caída de hojas de hoja.gdshader y bocanadas simplificadas inspiradas en humo.gdshader. Las animaciones piden 12 redibujados por segundo, 24 con colectivos y ninguno por temporizador al perder el foco.
