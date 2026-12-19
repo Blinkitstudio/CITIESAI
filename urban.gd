@@ -297,11 +297,16 @@ func rebuild(city,selected,zoom):
 	var roads=scenes[j][0]
 	exits=street_exits(j,roads,scenes[j][2])
 	var lots=scenes[j][1]
+	var joins={}
 	for segment in roads:
 		var w=segment[0]
 		var a=Vector3(segment[1],0,segment[2])
 		var b=Vector3(segment[3],0,segment[4])
 		var direction=a.direction_to(b)
+		for tip in [a,b]:
+			joins[tip]=maxf(joins.get(tip,0.0),w)
+		if maxf(absf(a.x),absf(a.z))>=165: a-=direction*110
+		if maxf(absf(b.x),absf(b.z))>=165: b+=direction*110
 		var length=a.distance_to(b)
 		var angle=atan2(-direction.z,direction.x)
 		var mid=(a+b)*.5
@@ -313,6 +318,10 @@ func rebuild(city,selected,zoom):
 		if length>38 and traffic.size()<25 and (not central or Geometry3D.get_closest_point_to_segment(Vector3.ZERO,a,b).length()>16):
 			vehicle(a,b,traffic.size()%4==0,traffic.size())
 			if length>95 and traffic.size()<25: vehicle(b,a,false,traffic.size())
+	# Rounded tarmac joins close the wedges at bends and skew intersections.
+	for tip in joins:
+		var width=joins[tip]
+		box(tip+Vector3.UP*.094,Vector3(width,.075,width),"414851d0","junction")
 	if central:
 		box(Vector3(0,.23,0),Vector3(13,.3,12),"d2cebe")
 		box(Vector3(0,.76,0),Vector3(10,1,10),"f2eee2")
@@ -324,13 +333,13 @@ func rebuild(city,selected,zoom):
 			box(Vector3(0,60.7+k*.65,0),Vector3(w,.68,w),"ece4d1")
 		for direction in [-1,1]:
 			var x=direction*4.5
-			var road=Vector3(x,.17,direction*79)
-			oriented(road,Vector3(7,.14,110),"874939d0",0)
-			oriented(road+Vector3(3.4,.1,0),Vector3(.2,.06,110),"fbdd82d0",0)
+			var road=Vector3(x,.17,direction*102)
+			oriented(road,Vector3(7,.14,178),"874939d0",0)
+			oriented(road+Vector3(3.4,.1,0),Vector3(.2,.06,178),"fbdd82d0",0)
 			for z in [42,82]:
 				box(Vector3(x+direction*4,1.65,direction*z),Vector3(.32,3.2,.32),"343b45")
 				box(Vector3(x+direction*4,3.25,direction*z),Vector3(2.8,.25,12),"47798a")
-			vehicle(road-Vector3(0,0,51),road+Vector3(0,0,51),true,30+direction)
+			vehicle(road-Vector3(0,0,83),road+Vector3(0,0,83),true,30+direction)
 		for a in [-1,1]:
 			for b in [-1,1]:
 				for k in 7: tree(Vector3(a*12,0,b*(30+8*k)))
@@ -407,7 +416,16 @@ func rebuild(city,selected,zoom):
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.use_colors=true
-		if group=="tree":
+		if group=="junction":
+			var disc=CylinderMesh.new()
+			disc.radial_segments=12
+			disc.rings=0
+			disc.height=1
+			disc.top_radius=.5
+			disc.bottom_radius=.5
+			disc.material=material
+			mm.mesh=disc
+		elif group=="tree":
 			var ball=SphereMesh.new()
 			ball.radial_segments=7
 			ball.rings=4

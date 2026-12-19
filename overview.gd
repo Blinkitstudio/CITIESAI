@@ -10,6 +10,7 @@ var anchor=Vector2.ZERO
 var moved=false
 var polygons=[]
 var labels={}
+var cursor=Vector2(-100,-100)
 
 func setup(parent,code):
 	game=parent
@@ -27,6 +28,7 @@ func pin(j):
 	return MID+pan+Vector2(p[1],p[2])*scale_factor
 
 func handle(event,p):
+	cursor=p
 	if event is InputEventMouseMotion and dragging:
 		if p.distance_to(anchor)>4: moved=true
 		if moved: pan+=event.relative
@@ -56,6 +58,9 @@ func handle(event,p):
 							idx=j
 							best=p.distance_to(pin(j))
 				if idx>=0:
+					if game.diagram:
+						game.choose_station(idx)
+						return
 					if game.origin!=-1: game.city.connect_bus(game.origin,idx)
 					elif idx==game.selected: game.zoom=true
 					game.origin=-1
@@ -108,6 +113,9 @@ func subte_trains():
 
 func _draw():
 	draw_rect(Rect2(0,0,875,635),Color("142932"))
+	if game.diagram:
+		draw_diagram()
+		return
 	var size=Vector2.ONE*22600*scale_factor
 	draw_texture_rect(map_texture,Rect2(MID+pan-size/2,size),false)
 	var city=game.city
@@ -120,6 +128,12 @@ func _draw():
 		for n in game.atlas.metro.size():
 			transport(game.atlas.metro[n],Color(PALETTE[n]),true)
 	for route in city.lines: transport(route,game.GOLD,false)
+	for link in game.rail.links:
+		if link[2]>0: draw_dashed_line(interchange(link[0]),interchange(link[1]),game.GOLD,3,6)
+		else:
+			var path=[interchange(link[0]),interchange(link[1])]
+			draw_line(path[0],path[1],game.MINT,5,true)
+			train(path,game.elapsed*.28)
 	labels.clear()
 	var order=range(city.NAMES.size())
 	order.erase(game.selected)
@@ -146,3 +160,137 @@ func _draw():
 	draw_rect(Rect2(0,598,875,37),game.INK)
 	draw_string(ThemeDB.fallback_font,Vector2(12,621),("Subte A · B · C · D · E · H" if game.city_id==0 else "Metro simulado")+"   /   Rueda para zoom · Arrastrá para explorar",HORIZONTAL_ALIGNMENT_LEFT,-1,14)
 	draw_string(ThemeDB.fallback_font,Vector2(576,621),"© OpenStreetMap contributors · ODbL",HORIZONTAL_ALIGNMENT_LEFT,-1,13)
+
+const COLORS=["49c9ff","ff5963","578fff","40ce89","c48bef","ffd849"]
+func station(id):
+	return pin(int(id))
+
+func map_position(pair):
+	return MID+pan+Vector2(pair[0],pair[1])*scale_factor
+
+func center_rail():
+	pan=Vector2.ZERO
+	scale_factor=.038
+	if game.city_id==0:
+		scale_factor=.047
+		pan=Vector2(-42,51)
+
+func train(path,phase):
+	var length=path.size()-1
+	var progress=pingpong(phase,float(length))
+	var n=mini(floori(progress),length-1)
+	var pos=path[n].lerp(path[n+1],progress-n)
+	var dir=path[n].direction_to(path[n+1])
+	for offset in [-7,0,7]:
+		var p=pos+dir*offset
+		draw_line(p-dir*3.5,p+dir*3.5,Color("10252b"),6,true)
+		draw_line(p-dir*2.8,p+dir*2.8,Color.WHITE,3.5,true)
+
+func interchange(id):
+	var point=station(id)
+	if not game.atlas.has("stops"): return point
+	var nearest=INF
+	var result=point
+	for i in game.atlas.metro.size():
+		if not game.atlas.metro[i].has(float(id)): continue
+		for stop in game.atlas.stops[i]:
+			var pos=map_position(stop)
+			if pos.distance_squared_to(point)<nearest:
+				result=pos
+				nearest=pos.distance_squared_to(point)
+	return result
+
+func draw_diagram():
+	var rail=game.rail
+	var city=game.city
+	labels.clear()
+	var span=Vector2.ONE*22600*scale_factor
+	draw_texture_rect(map_texture,Rect2(MID+pan-span/2,span),false)
+	draw_rect(Rect2(0,0,875,635),Color("08182036"))
+	var active={}
+	var paths=[]
+	var hover=""
+	var distance=8.0
+	for i in game.atlas.metro.size():
+		var line=PackedVector2Array()
+		if game.atlas.has("rail"):
+			for pair in game.atlas.rail[i][0]: line.append(map_position(pair))
+		else:
+			for id in game.atlas.metro[i]: line.append(station(id))
+		paths.append(line)
+		var enabled=rail.filter<0 or rail.filter==i
+		if enabled:
+			for id in game.atlas.metro[i]: active[int(id)]=Color(COLORS[i])
+		else: draw_polyline(line,Color("759099aa"),2,true)
+	for j in [rail.source,rail.target]:
+		if j>=0 and polygons.size():
+			var ring=PackedVector2Array()
+			for p in polygons[j]: ring.append(MID+pan+p*scale_factor)
+			draw_colored_polygon(ring,Color("ffda652e"))
+			draw_polyline(ring,game.GOLD,2,true)
+	for i in paths.size():
+		if rail.filter>=0 and rail.filter!=i: continue
+		var path=paths[i]
+		draw_polyline(path,Color("10222b"),8,true)
+		draw_polyline(path,Color(COLORS[i]),4.5,true)
+		if game.atlas.has("stops"):
+			for stop in game.atlas.stops[i]:
+				var q=map_position(stop)
+				if q.distance_to(cursor)<distance:
+					hover=rail.title(i)+"  ·  "+stop[2]
+					distance=q.distance_to(cursor)
+				draw_circle(q,3.2,Color("112632"))
+				draw_circle(q,2.1,Color.WHITE)
+		train(path,game.elapsed*(5.0 if game.city_id==0 else .38)+i*7)
+	for link in rail.links:
+		var a=interchange(link[0])
+		var b=interchange(link[1])
+		if link[2]>0: draw_dashed_line(a,b,game.GOLD,4,7)
+		else:
+			draw_line(a,b,game.MINT,6,true)
+			train([a,b],game.elapsed*.28)
+			active[link[0]]=game.MINT
+			active[link[1]]=game.MINT
+	if rail.target>=0: draw_dashed_line(interchange(rail.source),interchange(rail.target),Color.WHITE,2,5)
+	var order=[]
+	for j in [rail.source,rail.target]+active.keys()+range(city.NAMES.size()):
+		if j>=0 and not j in order: order.append(j)
+	for j in order:
+		var p=station(j)
+		if not Rect2(4,56,867,534).has_point(p): continue
+		var chosen=j==rail.source or j==rail.target
+		var col=game.GOLD if chosen else active.get(j,Color("91a9af"))
+		var font=ThemeDB.fallback_font
+		var size=14 if chosen or rail.filter>=0 and active.has(j) else 12
+		var name=city.NAMES[j]
+		var width=font.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+10
+		var rect=Rect2()
+		for shift in [Vector2(-width/2,8),Vector2(-width/2,-27),Vector2(10,-9),Vector2(-width-10,-9),Vector2(-width/2,26),Vector2(-width/2,-45)]:
+			var option=Rect2(p+shift,Vector2(width,19))
+			if not Rect2(3,55,869,539).encloses(option): continue
+			var free=true
+			for occupied in labels.values():
+				if occupied.grow(1).intersects(option): free=false; break
+			if free:
+				rect=option
+				break
+		draw_circle(p,6 if chosen else 4,game.INK)
+		draw_circle(p,4 if chosen else 2.8,col)
+		if rect.size.x==0: continue
+		labels[j]=rect
+		if p.distance_to(rect.get_center())>26: draw_line(p,rect.get_center(),col,1)
+		draw_rect(rect,game.GOLD if chosen else Color("0d232ee8"))
+		draw_string(font,rect.position+Vector2(5,14),name,HORIZONTAL_ALIGNMENT_LEFT,-1,size,game.INK if chosen else (Color.WHITE if active.has(j) else Color("bdd1d3")))
+	draw_rect(Rect2(0,595,875,40),Color("102029"))
+	for i in game.atlas.metro.size():
+		var pos=Vector2(24+i*38,614)
+		draw_circle(pos,11,Color(COLORS[i]))
+		draw_string(ThemeDB.fallback_font,pos+Vector2(-5,5),rail.title(i),HORIZONTAL_ALIGNMENT_LEFT,-1,14,game.INK)
+	draw_string(ThemeDB.fallback_font,Vector2(258,620),"··· En obra     ━ Ampliación     /     Rueda y arrastre",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("c7dddd"))
+	draw_string(ThemeDB.fallback_font,Vector2(586,620),"© OpenStreetMap contributors · ODbL",HORIZONTAL_ALIGNMENT_LEFT,-1,13)
+
+	if hover!="":
+		var width=ThemeDB.fallback_font.get_string_size(hover,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+24
+		var pos=Vector2(clampf(cursor.x+12,4,871-width),clampf(cursor.y-40,57,560))
+		draw_rect(Rect2(pos,Vector2(width,30)),game.GOLD)
+		draw_string(ThemeDB.fallback_font,pos+Vector2(12,20),hover,HORIZONTAL_ALIGNMENT_LEFT,-1,15,game.INK)

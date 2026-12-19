@@ -9,6 +9,8 @@ const CITIES=["Buenos Aires","São Paulo","Nueva York","CDMX"]
 var city_id=0
 var SAVE=""
 var atlas={}
+var diagram=false
+var rail=preload("res://rail.gd").new()
 var overview=preload("res://overview.gd").new()
 var frame=Control.new()
 var menu=PopupMenu.new()
@@ -48,6 +50,9 @@ func _ready():
 	load_city(0)
 
 func visit(j):
+	if diagram:
+		choose_station(j)
+		return
 	if origin!=-1: city.connect_bus(origin,j)
 	origin=-1
 	selected=j
@@ -57,11 +62,13 @@ func visit(j):
 
 func load_city(id):
 	city_id=id
+	diagram=false
 	var code=CODES[id]
 	atlas=JSON.parse_string(FileAccess.get_file_as_string("res://maps/"+code+".json"))
 	city=City.new()
 	city.configure(atlas.places)
 	SAVE="user://cities_"+code+"_v2.save"
+	rail.configure(atlas)
 	overview.setup(self,code)
 	urban.cache.clear()
 	urban.code=code
@@ -79,6 +86,7 @@ func load_city(id):
 	if FileAccess.file_exists(SAVE):
 		var data=FileAccess.open(SAVE,FileAccess.READ).get_var()
 		if data is Dictionary:
+			rail.configure(atlas,data.get("metro_links",[]))
 			for key in fields():
 				if data.has(key): city.set(key,data[key])
 	refresh()
@@ -140,7 +148,7 @@ func refresh():
 	frame.visible=not zoom
 	if zoom: urban.rebuild(city,selected,zoom)
 	else: overview.queue_redraw()
-	var data={}
+	var data={"metro_links":rail.links}
 	for key in fields(): data[key]=city.get(key)
 	FileAccess.open(SAVE,FileAccess.WRITE).store_var(data)
 	for child in panel.get_children():
@@ -148,12 +156,22 @@ func refresh():
 		child.queue_free()
 	button(180,21,182,CITIES[city_id]+"  ▾",func(): menu.popup(Rect2i(180,56,195,0)))
 	button(900,85,355,city.NAMES[selected]+"  ▾",func(): districts.popup(Rect2i(890,120,355,480)))
-	button(331,95,212,SEASONS[season]+"  ·  "+["Ciclo automático","Día fijo","Noche fija"][clock_mode],func(): clock_mode=(clock_mode+1)%3)
+	if not diagram: button(331,95,212,SEASONS[season]+"  ·  "+["Ciclo automático","Día fijo","Noche fija"][clock_mode],func(): clock_mode=(clock_mode+1)%3)
 	var end=city.ending()!=""
 	var j=selected
-	button(1045,19,214,"Avanzar trimestre  →",func(): origin=-1; city.advance(),end,true)
-	button(20,95,170,["Vista urbana","Estado","Desarrollo","Delito","Educación","Transporte"][layer],func(): layer=(layer+1)%6; zoom=false)
-	button(689,95,166,"Mapa y metro" if zoom else "Ver barrio 3D",func(): zoom=not zoom)
+	button(1045,19,214,"Avanzar trimestre  →",func(): origin=-1; rail.advance(city),end,true)
+	button(689,95,166,"Mapa general" if zoom else "Ver barrio 3D",func(): change_view(not zoom,false))
+	if diagram:
+		button(20,95,146,"Mapa general",func(): change_view(false,false))
+		button(180,95,120,"Toda la red",func(): rail.filter=-1; overview.center_rail())
+		for n in atlas.metro.size():
+			button(312+n*54,95,47,rail.title(n),focus_route.bind(n),false,rail.filter==n)
+		button(900,342,355,"Iniciar obra" if rail.issue(city)=="" else rail.issue(city),func(): rail.build(city),rail.issue(city)!="",true)
+		button(900,382,355,"Borrar selección",func(): rail.clear())
+		queue_redraw()
+		return
+	button(20,95,170,["Vista urbana","Estado","Desarrollo","Delito","Educación","Transporte"][layer],func(): layer=(layer+1)%6; change_view(false,false))
+	button(200,95,116,"Subte" if city_id==0 else "Metro",func(): change_view(false,true),false,true)
 	for k in 6:
 		if k==2:
 			button(900,337,355,"Tasas municipales   ·   "+city.TAX[city.tax]+"   →",taxes,end)
@@ -170,12 +188,32 @@ func refresh():
 	button(900,750,355,"¿Confirmar reinicio?" if pending else "Nueva partida",reset.bind(pending))
 	queue_redraw()
 
+func change_view(close,plan):
+	origin=-1
+	zoom=close
+	diagram=plan
+	if plan: overview.center_rail()
+	rail.filter=-1
+	rail.clear()
+
+func choose_station(j):
+	selected=j
+	if rail.source<0 or rail.target>=0:
+		rail.source=j
+		rail.target=-1
+	else: rail.target=j
+	refresh()
+
+func focus_route(n):
+	rail.filter=n if rail.filter!=n else -1
+
 func reset(ok):
 	if not ok:
 		confirm_reset=true
 		return
 	city=City.new()
 	city.configure(atlas.places)
+	rail.configure(atlas)
 	origin=-1
 	selected=31 if city_id==0 else 0
 	zoom=false
@@ -280,6 +318,9 @@ func _draw():
 
 	txt(900,139,"Educación %d    Delito %d    Transporte %d"%d,15)
 	txt(900,156,"Estado %d/100     Desarrollo %d/100"%[city.health[j],city.growth[j]],16,GOLD)
+	if diagram:
+		transit_panel()
+		return
 	txt(900,180,"Vivienda %d   Oficinas %d   Industria %d"%city.activity[j],15)
 	var investment="Inversión %d/100"%city.investment[j]
 	if city.projects.has(j):
@@ -296,3 +337,30 @@ func _draw():
 	txt(900,676,"COMERCIO   /   +$6 M POR TRIMESTRE",13)
 	txt(24,745,city.ending() if city.ending() else ("Elegí el destino desde "+city.NAMES[origin] if origin!=-1 else city.news),17,MINT,830)
 	txt(24,778,"Tocá los carteles verdes para cambiar de barrio. La industria reúne tres lotes vecinos.",15)
+
+func transit_panel():
+	txt(900,195,"AMPLIAR LA RED",15,MINT)
+	txt(900,225,"Desde   "+(city.NAMES[rail.source] if rail.source>=0 else "—"),18)
+	txt(900,252,"Hasta    "+(city.NAMES[rail.target] if rail.target>=0 else "—"),18)
+	if rail.target>=0:
+		txt(900,285,"$%d M   ·   %d trimestres"%[rail.cost(),rail.duration()],18,GOLD)
+	else:
+		txt(900,285,"Seleccioná dos barrios en el plano.",16,GOLD)
+	txt(900,313,"Al abrir, +25 de transporte en ambos barrios.",15)
+	var y=453
+	if rail.filter>=0:
+		txt(900,y,"LÍNEA "+rail.title(rail.filter)+"    /    BARRIOS",16,MINT)
+		for id in atlas.metro[rail.filter]:
+			y+=28
+			txt(905,y,city.NAMES[int(id)],16)
+	else:
+		txt(900,y,"OBRAS Y APERTURAS",16,MINT)
+		if rail.links.is_empty(): txt(900,y+32,"Todavía no iniciaste ampliaciones.",15)
+		for index in range(rail.links.size()-1,maxi(-1,rail.links.size()-6),-1):
+			var link=rail.links[index]
+			y+=32
+			txt(900,y,city.NAMES[link[0]]+" — "+city.NAMES[link[1]],15,Color.WHITE,355)
+			y+=20
+			txt(900,y,"En servicio" if link[2]==0 else "En obra · faltan %d T"%link[2],14,GOLD)
+	txt(24,745,city.ending() if city.ending() else city.news,17,MINT,830)
+	txt(24,777,"Elegí una línea para ver sus barrios. Los tramos punteados están en obra.",15)

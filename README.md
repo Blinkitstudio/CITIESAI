@@ -62,3 +62,9 @@ Buenos Aires incorpora [límites barriales del GCBA](https://cdn.buenosaires.gob
 ## Integración
 
 `city.gd` conserva el estado y las reglas trimestrales. `main.gd` administra controles, guardado y selección de ciudad. `urban.gd` dibuja el barrio 3D y `overview.gd` el mapa general. Las filas de estado se indexan por la posición en `places` del JSON de cada ciudad. No se debe asumir un número fijo de barrios. Los índices de actividad y servicios van de 0 a 100 y el presupuesto se expresa en millones ficticios.
+
+## Metro
+
+Abrí Subte o Metro desde la vista del barrio. Cada botón de línea muestra sus barrios. Pasá el cursor por una estación de Buenos Aires para leer su nombre. Arrastrá el mapa o usá la rueda para cambiar la escala. Seleccioná dos barrios y revisá el costo y plazo antes de iniciar la obra. El tramo punteado se habilita en dos a cuatro trimestres y suma 25 puntos de transporte a cada extremo, hasta un máximo de 100. Los tramos nuevos se dibujan de forma esquemática y se guardan por ciudad.
+
+Para verificar la continuidad de las calles y la construcción, ejecutá `godot --headless --script test_transit.gd --quit-after 3` y comprobá que aparezca PASS.
