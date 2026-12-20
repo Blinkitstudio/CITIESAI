@@ -1,0 +1,761 @@
+{
+ "id": "ciudad_de_mexico",
+ "name": "Ciudad de México",
+ "country": "México",
+ "currency": "USD",
+ "hemisphere": "norte",
+ "start_year": 2027,
+ "note": "Valores aproximados y comprimidos. 12 áreas que agrupan las 16 alcaldías.",
+ "lot_area_m2": 2500,
+ "grid": [
+  8,
+  6
+ ],
+ "cost_scale": 1.6,
+ "construction_cost": 0.8,
+ "economic_model": "mixta",
+ "approval": 55,
+ "mayor_name": "Jefatura de Gobierno",
+ "macro": {
+  "inflation": 0.045,
+  "interest": 0.1,
+  "growth": 0.02,
+  "volatility": 1.1,
+  "unemployment": 0.05,
+  "pop_growth": 0.002,
+  "commuter_share": 0.3
+ },
+ "wages": {
+  "baja": 420,
+  "media": 950,
+  "alta": 3200
+ },
+ "pension": 260,
+ "util_cost": 24,
+ "rent_base": {
+  "residential": 8.0,
+  "office": 18.0,
+  "retail": 15.0,
+  "mixed": 10.0,
+  "hotel": 14.0,
+  "industrial": 5.5,
+  "logistics": 5.0
+ },
+ "car": {
+  "speed": 20,
+  "cost_km": 0.18,
+  "toll": 1.2,
+  "parking": 1.8,
+  "congestion": 1.0
+ },
+ "transit": {
+  "fare": 0.3,
+  "bus_speed": 13,
+  "rail_speed": 34
+ },
+ "taxes": {
+  "property": 0.006,
+  "commercial": 0.03,
+  "industrial": 0.025
+ },
+ "budget": {
+  "revenue": 1300.0,
+  "shares": {
+   "property": 0.1,
+   "commercial": 0.25,
+   "industrial": 0.08,
+   "transfers": 0.47,
+   "fees": 0.1
+  },
+  "debt": 5300,
+  "cash": 900,
+  "debt_limit": 1.0
+ },
+ "services": {
+  "education": [
+   242.3,
+   0.6,
+   0.3
+  ],
+  "health": [
+   216.8,
+   0.58,
+   0.35
+  ],
+  "security": [
+   165.8,
+   0.5,
+   0.1
+  ],
+  "justice": [
+   31.9,
+   0.5,
+   0.0
+  ],
+  "transport": [
+   153.0,
+   0.58,
+   0.3
+  ],
+  "infrastructure": [
+   95.6,
+   0.56,
+   0.2
+  ],
+  "housing": [
+   38.3,
+   0.4,
+   0.2
+  ],
+  "industry": [
+   10.2,
+   0.45,
+   0.0
+  ],
+  "commerce": [
+   10.2,
+   0.5,
+   0.0
+  ],
+  "tourism": [
+   10.2,
+   0.6,
+   0.1
+  ],
+  "culture": [
+   31.9,
+   0.65,
+   0.1
+  ],
+  "environment": [
+   21.7,
+   0.5,
+   0.1
+  ],
+  "energy": [
+   14.0,
+   0.55,
+   0.8
+  ],
+  "water": [
+   38.3,
+   0.5,
+   0.1
+  ],
+  "waste": [
+   79.1,
+   0.6,
+   0.7
+  ],
+  "social": [
+   70.1,
+   0.5,
+   0.05
+  ]
+ },
+ "institutions": {
+  "council_name": "Congreso de la Ciudad",
+  "council_seats": 66,
+  "term_months": 72,
+  "first_election": 30,
+  "council_renewal": 36,
+  "first_council_election": 30,
+  "partial_renewal": false,
+  "max_terms": 1,
+  "runoff": 0.0,
+  "federal": true,
+  "press_freedom": 0.6,
+  "unions": 0.55,
+  "judicial_independence": 0.45,
+  "corruption": 30,
+  "national_election_offset": 30
+ },
+ "parties": [
+  {
+   "id": "mr",
+   "name": "Movimiento de Regeneración Urbana",
+   "econ": -0.35,
+   "social": 0.05,
+   "strength": 0.34,
+   "color": "#8b1e3f"
+  },
+  {
+   "id": "an",
+   "name": "Acción Nacional Ciudadana",
+   "econ": 0.55,
+   "social": 0.4,
+   "strength": 0.18,
+   "color": "#1f4e9e"
+  },
+  {
+   "id": "ri",
+   "name": "Partido Revolucionario Institucional Urbano",
+   "econ": 0.1,
+   "social": 0.3,
+   "strength": 0.08,
+   "color": "#2e8b57"
+  },
+  {
+   "id": "mc",
+   "name": "Movimiento Ciudadano Capital",
+   "econ": 0.2,
+   "social": -0.3,
+   "strength": 0.12,
+   "color": "#ef8a17"
+  },
+  {
+   "id": "vd",
+   "name": "Partido Verde Metropolitano",
+   "econ": 0.0,
+   "social": -0.1,
+   "strength": 0.06,
+   "color": "#2bb673"
+  },
+  {
+   "id": "pt",
+   "name": "Partido del Trabajo Capitalino",
+   "econ": -0.7,
+   "social": 0.0,
+   "strength": 0.05,
+   "color": "#d7263d"
+  }
+ ],
+ "player_party": "mr",
+ "leaders": {
+  "governor": {
+   "title": "Gobierno del Estado de México (zona metropolitana)",
+   "econ": -0.2,
+   "social": 0.2,
+   "relation": 55
+  },
+  "president": {
+   "title": "Presidencia de la República",
+   "econ": -0.35,
+   "social": 0.1,
+   "relation": 60
+  }
+ },
+ "ideology": {
+  "baja": [
+   -0.4,
+   0.2
+  ],
+  "media": [
+   0.0,
+   0.05
+  ],
+  "alta": [
+   0.45,
+   0.1
+  ]
+ },
+ "toll_zone": [
+  0,
+  1
+ ],
+ "flood_base": 0.04,
+ "tourism_base": 1.1,
+ "investors": 16,
+ "investor_capital": 4500,
+ "districts": [
+  {
+   "code": "CU",
+   "name": "Cuauhtémoc · Centro Histórico",
+   "pop": 550000,
+   "cls": [
+    0.3,
+    0.48,
+    0.22
+   ],
+   "mix": "centro",
+   "density": 1.6,
+   "jobs": 4.0,
+   "edu": 0.66,
+   "crime": 62,
+   "lv": 2300,
+   "cond": 58,
+   "infra": 0.6,
+   "flood": 0.3,
+   "tourism": 1.0,
+   "zoning": 30,
+   "pos": [
+    50,
+    46
+   ],
+   "nb": [
+    [
+     1,
+     4.0
+    ],
+    [
+     2,
+     4.0
+    ],
+    [
+     5,
+     6.0
+    ],
+    [
+     7,
+     4.0
+    ]
+   ]
+  },
+  {
+   "code": "MH",
+   "name": "Miguel Hidalgo · Polanco",
+   "pop": 420000,
+   "cls": [
+    0.12,
+    0.43,
+    0.45
+   ],
+   "mix": "residencial_alto",
+   "density": 1.5,
+   "jobs": 3.0,
+   "edu": 0.78,
+   "crime": 40,
+   "lv": 3600,
+   "cond": 80,
+   "infra": 0.72,
+   "flood": 0.2,
+   "tourism": 0.7,
+   "zoning": 35,
+   "pos": [
+    40,
+    42
+   ],
+   "nb": [
+    [
+     4,
+     6.0
+    ],
+    [
+     5,
+     7.0
+    ]
+   ]
+  },
+  {
+   "code": "BJ",
+   "name": "Benito Juárez",
+   "pop": 440000,
+   "cls": [
+    0.06,
+    0.5,
+    0.44
+   ],
+   "mix": "residencial_alto",
+   "density": 1.6,
+   "jobs": 1.4,
+   "edu": 0.82,
+   "crime": 34,
+   "lv": 3200,
+   "cond": 82,
+   "infra": 0.74,
+   "flood": 0.25,
+   "tourism": 0.3,
+   "zoning": 25,
+   "pos": [
+    48,
+    56
+   ],
+   "nb": [
+    [
+     3,
+     5.0
+    ],
+    [
+     4,
+     5.0
+    ],
+    [
+     7,
+     5.0
+    ]
+   ]
+  },
+  {
+   "code": "CO",
+   "name": "Coyoacán",
+   "pop": 620000,
+   "cls": [
+    0.2,
+    0.52,
+    0.28
+   ],
+   "mix": "residencial_alto",
+   "density": 1.1,
+   "jobs": 0.6,
+   "edu": 0.74,
+   "crime": 40,
+   "lv": 2400,
+   "cond": 74,
+   "infra": 0.66,
+   "flood": 0.25,
+   "tourism": 0.4,
+   "zoning": 15,
+   "pos": [
+    50,
+    68
+   ],
+   "nb": [
+    [
+     6,
+     6.0
+    ],
+    [
+     8,
+     7.0
+    ],
+    [
+     4,
+     6.0
+    ]
+   ]
+  },
+  {
+   "code": "AO",
+   "name": "Álvaro Obregón · Santa Fe",
+   "pop": 760000,
+   "cls": [
+    0.4,
+    0.38,
+    0.22
+   ],
+   "mix": "residencial_medio",
+   "density": 1.0,
+   "jobs": 1.0,
+   "edu": 0.64,
+   "crime": 48,
+   "lv": 2000,
+   "cond": 64,
+   "infra": 0.56,
+   "flood": 0.3,
+   "tourism": 0.2,
+   "zoning": 30,
+   "pos": [
+    34,
+    62
+   ],
+   "nb": [
+    [
+     10,
+     6.0
+    ]
+   ]
+  },
+  {
+   "code": "AZ",
+   "name": "Azcapotzalco · Gustavo A. Madero",
+   "pop": 1600000,
+   "cls": [
+    0.45,
+    0.47,
+    0.08
+   ],
+   "mix": "industrial",
+   "density": 1.0,
+   "jobs": 0.6,
+   "edu": 0.58,
+   "crime": 58,
+   "lv": 1100,
+   "cond": 58,
+   "infra": 0.52,
+   "flood": 0.4,
+   "tourism": 0.15,
+   "zoning": 12,
+   "pos": [
+    46,
+    26
+   ],
+   "nb": [
+    [
+     7,
+     7.0
+    ]
+   ]
+  },
+  {
+   "code": "IZ",
+   "name": "Iztapalapa",
+   "pop": 1800000,
+   "cls": [
+    0.65,
+    0.32,
+    0.03
+   ],
+   "mix": "popular",
+   "density": 0.9,
+   "jobs": 0.35,
+   "edu": 0.5,
+   "crime": 70,
+   "lv": 700,
+   "cond": 48,
+   "infra": 0.42,
+   "flood": 0.55,
+   "tourism": 0.02,
+   "zoning": 8,
+   "pos": [
+    64,
+    64
+   ],
+   "nb": [
+    [
+     7,
+     5.0
+    ],
+    [
+     9,
+     8.0
+    ]
+   ]
+  },
+  {
+   "code": "IC",
+   "name": "Iztacalco · Venustiano Carranza",
+   "pop": 830000,
+   "cls": [
+    0.45,
+    0.47,
+    0.08
+   ],
+   "mix": "residencial_medio",
+   "density": 1.1,
+   "jobs": 0.6,
+   "edu": 0.58,
+   "crime": 60,
+   "lv": 1200,
+   "cond": 58,
+   "infra": 0.52,
+   "flood": 0.5,
+   "tourism": 0.15,
+   "zoning": 10,
+   "pos": [
+    60,
+    48
+   ]
+  },
+  {
+   "code": "TL",
+   "name": "Tlalpan",
+   "pop": 700000,
+   "cls": [
+    0.38,
+    0.42,
+    0.2
+   ],
+   "mix": "periferia",
+   "density": 0.6,
+   "jobs": 0.4,
+   "edu": 0.62,
+   "crime": 44,
+   "lv": 1500,
+   "cond": 64,
+   "infra": 0.52,
+   "flood": 0.2,
+   "tourism": 0.1,
+   "zoning": 8,
+   "pos": [
+    46,
+    84
+   ],
+   "nb": [
+    [
+     9,
+     8.0
+    ],
+    [
+     10,
+     9.0
+    ]
+   ]
+  },
+  {
+   "code": "XO",
+   "name": "Xochimilco · Tláhuac",
+   "pop": 800000,
+   "cls": [
+    0.6,
+    0.35,
+    0.05
+   ],
+   "mix": "periferia",
+   "density": 0.5,
+   "jobs": 0.25,
+   "edu": 0.5,
+   "crime": 52,
+   "lv": 650,
+   "cond": 52,
+   "infra": 0.4,
+   "flood": 0.6,
+   "tourism": 0.3,
+   "zoning": 5,
+   "pos": [
+    66,
+    82
+   ],
+   "nb": [
+    [
+     11,
+     9.0
+    ]
+   ]
+  },
+  {
+   "code": "MC",
+   "name": "Magdalena Contreras · Cuajimalpa",
+   "pop": 470000,
+   "cls": [
+    0.42,
+    0.38,
+    0.2
+   ],
+   "mix": "periferia",
+   "density": 0.6,
+   "jobs": 0.4,
+   "edu": 0.6,
+   "crime": 44,
+   "lv": 1500,
+   "cond": 62,
+   "infra": 0.5,
+   "flood": 0.2,
+   "tourism": 0.05,
+   "zoning": 10,
+   "pos": [
+    28,
+    74
+   ]
+  },
+  {
+   "code": "MA",
+   "name": "Milpa Alta",
+   "pop": 150000,
+   "cls": [
+    0.7,
+    0.27,
+    0.03
+   ],
+   "mix": "periferia",
+   "density": 0.3,
+   "jobs": 0.2,
+   "edu": 0.44,
+   "crime": 40,
+   "lv": 300,
+   "cond": 48,
+   "infra": 0.32,
+   "flood": 0.2,
+   "tourism": 0.05,
+   "zoning": 3,
+   "pos": [
+    70,
+    96
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "M1",
+   "name": "Metro Línea 1",
+   "mode": "subway",
+   "stops": [
+    1,
+    0,
+    7
+   ],
+   "freq": 26
+  },
+  {
+   "id": "M2",
+   "name": "Metro Línea 2",
+   "mode": "subway",
+   "stops": [
+    5,
+    0,
+    2,
+    3,
+    6
+   ],
+   "freq": 26
+  },
+  {
+   "id": "M3",
+   "name": "Metro Línea 3",
+   "mode": "subway",
+   "stops": [
+    5,
+    0,
+    2,
+    3
+   ],
+   "freq": 24
+  },
+  {
+   "id": "M8",
+   "name": "Metro Línea 8",
+   "mode": "subway",
+   "stops": [
+    0,
+    7,
+    6
+   ],
+   "freq": 18
+  },
+  {
+   "id": "M12",
+   "name": "Metro Línea 12",
+   "mode": "subway",
+   "stops": [
+    4,
+    2,
+    6,
+    9
+   ],
+   "freq": 14
+  },
+  {
+   "id": "TS",
+   "name": "Tren Suburbano",
+   "mode": "train",
+   "stops": [
+    0,
+    5
+   ],
+   "freq": 6
+  },
+  {
+   "id": "TL",
+   "name": "Tren Ligero",
+   "mode": "train",
+   "stops": [
+    3,
+    8,
+    9
+   ],
+   "freq": 6
+  },
+  {
+   "id": "MB1",
+   "name": "Metrobús Insurgentes",
+   "mode": "brt",
+   "stops": [
+    5,
+    0,
+    2,
+    3,
+    8
+   ],
+   "freq": 30
+  },
+  {
+   "id": "CB",
+   "name": "Cablebús",
+   "mode": "brt",
+   "stops": [
+    5,
+    6
+   ],
+   "freq": 8
+  }
+ ]
+}

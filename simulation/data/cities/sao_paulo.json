@@ -1,0 +1,761 @@
+{
+ "id": "sao_paulo",
+ "name": "São Paulo",
+ "country": "Brasil",
+ "currency": "USD",
+ "hemisphere": "sur",
+ "start_year": 2027,
+ "note": "Valores aproximados y comprimidos. 12 macroáreas que agrupan las subprefeituras.",
+ "lot_area_m2": 2500,
+ "grid": [
+  8,
+  6
+ ],
+ "cost_scale": 2.2,
+ "construction_cost": 0.95,
+ "economic_model": "mixta",
+ "approval": 47,
+ "mayor_name": "Prefeitura",
+ "macro": {
+  "inflation": 0.045,
+  "interest": 0.105,
+  "growth": 0.02,
+  "volatility": 1.3,
+  "unemployment": 0.085,
+  "pop_growth": 0.003,
+  "commuter_share": 0.25
+ },
+ "wages": {
+  "baja": 480,
+  "media": 1150,
+  "alta": 3900
+ },
+ "pension": 330,
+ "util_cost": 34,
+ "rent_base": {
+  "residential": 8.5,
+  "office": 15.0,
+  "retail": 16.0,
+  "mixed": 11.0,
+  "hotel": 15.0,
+  "industrial": 5.5,
+  "logistics": 4.5
+ },
+ "car": {
+  "speed": 22,
+  "cost_km": 0.24,
+  "toll": 1.5,
+  "parking": 3.0,
+  "congestion": 0.95
+ },
+ "transit": {
+  "fare": 0.85,
+  "bus_speed": 14,
+  "rail_speed": 36
+ },
+ "taxes": {
+  "property": 0.01,
+  "commercial": 0.04,
+  "industrial": 0.028
+ },
+ "budget": {
+  "revenue": 1750.0,
+  "shares": {
+   "property": 0.18,
+   "commercial": 0.4,
+   "industrial": 0.1,
+   "transfers": 0.24,
+   "fees": 0.08
+  },
+  "debt": 9000,
+  "cash": 1400,
+  "debt_limit": 1.2
+ },
+ "services": {
+  "education": [
+   347.7,
+   0.6,
+   0.3
+  ],
+  "health": [
+   311.1,
+   0.55,
+   0.45
+  ],
+  "security": [
+   128.1,
+   0.5,
+   0.1
+  ],
+  "justice": [
+   45.7,
+   0.5,
+   0.0
+  ],
+  "transport": [
+   219.6,
+   0.58,
+   0.6
+  ],
+  "infrastructure": [
+   137.2,
+   0.56,
+   0.2
+  ],
+  "housing": [
+   54.9,
+   0.4,
+   0.2
+  ],
+  "industry": [
+   14.6,
+   0.45,
+   0.0
+  ],
+  "commerce": [
+   14.6,
+   0.5,
+   0.0
+  ],
+  "tourism": [
+   14.6,
+   0.6,
+   0.1
+  ],
+  "culture": [
+   45.7,
+   0.65,
+   0.1
+  ],
+  "environment": [
+   31.1,
+   0.5,
+   0.1
+  ],
+  "energy": [
+   20.1,
+   0.55,
+   0.8
+  ],
+  "water": [
+   36.6,
+   0.6,
+   0.1
+  ],
+  "waste": [
+   113.4,
+   0.6,
+   0.7
+  ],
+  "social": [
+   100.6,
+   0.5,
+   0.05
+  ]
+ },
+ "institutions": {
+  "council_name": "Câmara Municipal",
+  "council_seats": 55,
+  "term_months": 48,
+  "first_election": 22,
+  "council_renewal": 48,
+  "first_council_election": 22,
+  "partial_renewal": false,
+  "max_terms": 2,
+  "runoff": 0.5,
+  "federal": true,
+  "press_freedom": 0.75,
+  "unions": 0.6,
+  "judicial_independence": 0.6,
+  "corruption": 24,
+  "national_election_offset": 46
+ },
+ "parties": [
+  {
+   "id": "pc",
+   "name": "Partido Cidadão",
+   "econ": 0.15,
+   "social": 0.05,
+   "strength": 0.2,
+   "color": "#f2c14e"
+  },
+  {
+   "id": "pt",
+   "name": "Partido dos Trabalhadores Unidos",
+   "econ": -0.5,
+   "social": -0.15,
+   "strength": 0.22,
+   "color": "#d7263d"
+  },
+  {
+   "id": "lm",
+   "name": "Liberdade e Mercado",
+   "econ": 0.7,
+   "social": 0.1,
+   "strength": 0.14,
+   "color": "#7b5ea7"
+  },
+  {
+   "id": "ps",
+   "name": "Partido Social Ecológico",
+   "econ": -0.2,
+   "social": -0.5,
+   "strength": 0.1,
+   "color": "#2bb673"
+  },
+  {
+   "id": "co",
+   "name": "Coalizão Conservadora",
+   "econ": 0.35,
+   "social": 0.65,
+   "strength": 0.16,
+   "color": "#555b6e"
+  },
+  {
+   "id": "ce",
+   "name": "Centrão Municipal",
+   "econ": 0.1,
+   "social": 0.25,
+   "strength": 0.12,
+   "color": "#ef8a17"
+  }
+ ],
+ "player_party": "pc",
+ "leaders": {
+  "governor": {
+   "title": "Governo do Estado de São Paulo",
+   "econ": 0.4,
+   "social": 0.3,
+   "relation": 52
+  },
+  "president": {
+   "title": "Presidência da República",
+   "econ": -0.3,
+   "social": -0.1,
+   "relation": 45
+  }
+ },
+ "ideology": {
+  "baja": [
+   -0.3,
+   0.25
+  ],
+  "media": [
+   0.1,
+   0.1
+  ],
+  "alta": [
+   0.5,
+   0.05
+  ]
+ },
+ "toll_zone": [
+  0,
+  2
+ ],
+ "flood_base": 0.04,
+ "tourism_base": 0.9,
+ "investors": 18,
+ "investor_capital": 6500,
+ "districts": [
+  {
+   "code": "SE",
+   "name": "Sé · República · Bela Vista",
+   "pop": 450000,
+   "cls": [
+    0.35,
+    0.45,
+    0.2
+   ],
+   "mix": "centro",
+   "density": 1.6,
+   "jobs": 4.5,
+   "edu": 0.62,
+   "crime": 66,
+   "lv": 2600,
+   "cond": 58,
+   "infra": 0.6,
+   "flood": 0.3,
+   "tourism": 0.9,
+   "zoning": 40,
+   "pos": [
+    50,
+    50
+   ],
+   "nb": [
+    [
+     2,
+     2.5
+    ],
+    [
+     1,
+     4.0
+    ],
+    [
+     4,
+     7.0
+    ],
+    [
+     5,
+     5.0
+    ],
+    [
+     3,
+     7.5
+    ]
+   ]
+  },
+  {
+   "code": "PI",
+   "name": "Pinheiros · Vila Mariana",
+   "pop": 750000,
+   "cls": [
+    0.05,
+    0.45,
+    0.5
+   ],
+   "mix": "residencial_alto",
+   "density": 1.6,
+   "jobs": 2.2,
+   "edu": 0.8,
+   "crime": 34,
+   "lv": 3600,
+   "cond": 82,
+   "infra": 0.74,
+   "flood": 0.2,
+   "tourism": 0.6,
+   "zoning": 30,
+   "pos": [
+    40,
+    56
+   ],
+   "nb": [
+    [
+     2,
+     2.5
+    ],
+    [
+     3,
+     5.5
+    ],
+    [
+     6,
+     7.0
+    ]
+   ]
+  },
+  {
+   "code": "AP",
+   "name": "Avenida Paulista · Jardins",
+   "pop": 380000,
+   "cls": [
+    0.04,
+    0.36,
+    0.6
+   ],
+   "mix": "centro",
+   "density": 1.7,
+   "jobs": 3.6,
+   "edu": 0.82,
+   "crime": 36,
+   "lv": 4200,
+   "cond": 84,
+   "infra": 0.76,
+   "flood": 0.1,
+   "tourism": 0.8,
+   "zoning": 40,
+   "pos": [
+    46,
+    52
+   ],
+   "nb": [
+    [
+     6,
+     8.0
+    ]
+   ]
+  },
+  {
+   "code": "LA",
+   "name": "Lapa · Butantã",
+   "pop": 900000,
+   "cls": [
+    0.2,
+    0.55,
+    0.25
+   ],
+   "mix": "residencial_medio",
+   "density": 1.1,
+   "jobs": 0.8,
+   "edu": 0.68,
+   "crime": 40,
+   "lv": 2100,
+   "cond": 70,
+   "infra": 0.62,
+   "flood": 0.35,
+   "tourism": 0.1,
+   "zoning": 18,
+   "pos": [
+    30,
+    46
+   ],
+   "nb": [
+    [
+     10,
+     9.0
+    ],
+    [
+     6,
+     9.0
+    ]
+   ]
+  },
+  {
+   "code": "SA",
+   "name": "Santana · Tucuruvi",
+   "pop": 1000000,
+   "cls": [
+    0.25,
+    0.58,
+    0.17
+   ],
+   "mix": "residencial_medio",
+   "density": 1.0,
+   "jobs": 0.5,
+   "edu": 0.64,
+   "crime": 44,
+   "lv": 1700,
+   "cond": 68,
+   "infra": 0.58,
+   "flood": 0.3,
+   "tourism": 0.05,
+   "zoning": 15,
+   "pos": [
+    52,
+    34
+   ],
+   "nb": [
+    [
+     10,
+     8.0
+    ],
+    [
+     5,
+     8.0
+    ]
+   ]
+  },
+  {
+   "code": "MO",
+   "name": "Mooca · Penha",
+   "pop": 1100000,
+   "cls": [
+    0.3,
+    0.55,
+    0.15
+   ],
+   "mix": "industrial",
+   "density": 1.0,
+   "jobs": 0.8,
+   "edu": 0.6,
+   "crime": 48,
+   "lv": 1500,
+   "cond": 62,
+   "infra": 0.55,
+   "flood": 0.4,
+   "tourism": 0.05,
+   "zoning": 15,
+   "pos": [
+    62,
+    50
+   ],
+   "nb": [
+    [
+     7,
+     9.0
+    ],
+    [
+     11,
+     13.0
+    ]
+   ]
+  },
+  {
+   "code": "ST",
+   "name": "Santo Amaro · Morumbi",
+   "pop": 900000,
+   "cls": [
+    0.3,
+    0.42,
+    0.28
+   ],
+   "mix": "residencial_alto",
+   "density": 1.1,
+   "jobs": 1.4,
+   "edu": 0.68,
+   "crime": 46,
+   "lv": 2500,
+   "cond": 72,
+   "infra": 0.62,
+   "flood": 0.3,
+   "tourism": 0.2,
+   "zoning": 25,
+   "pos": [
+    36,
+    66
+   ],
+   "nb": [
+    [
+     8,
+     7.0
+    ],
+    [
+     9,
+     11.0
+    ]
+   ]
+  },
+  {
+   "code": "IT",
+   "name": "Itaquera · São Mateus",
+   "pop": 1500000,
+   "cls": [
+    0.6,
+    0.35,
+    0.05
+   ],
+   "mix": "popular",
+   "density": 0.8,
+   "jobs": 0.3,
+   "edu": 0.48,
+   "crime": 62,
+   "lv": 700,
+   "cond": 50,
+   "infra": 0.42,
+   "flood": 0.4,
+   "tourism": 0.02,
+   "zoning": 8,
+   "pos": [
+    80,
+    52
+   ],
+   "nb": [
+    [
+     11,
+     6.0
+    ]
+   ]
+  },
+  {
+   "code": "CL",
+   "name": "Campo Limpo · M'Boi Mirim",
+   "pop": 1300000,
+   "cls": [
+    0.65,
+    0.31,
+    0.04
+   ],
+   "mix": "popular",
+   "density": 0.7,
+   "jobs": 0.25,
+   "edu": 0.46,
+   "crime": 66,
+   "lv": 600,
+   "cond": 46,
+   "infra": 0.38,
+   "flood": 0.45,
+   "tourism": 0.02,
+   "zoning": 8,
+   "pos": [
+    26,
+    74
+   ],
+   "nb": [
+    [
+     9,
+     9.0
+    ]
+   ]
+  },
+  {
+   "code": "CA",
+   "name": "Capela do Socorro · Parelheiros",
+   "pop": 900000,
+   "cls": [
+    0.66,
+    0.3,
+    0.04
+   ],
+   "mix": "periferia",
+   "density": 0.5,
+   "jobs": 0.2,
+   "edu": 0.44,
+   "crime": 60,
+   "lv": 450,
+   "cond": 44,
+   "infra": 0.34,
+   "flood": 0.4,
+   "tourism": 0.05,
+   "zoning": 5,
+   "pos": [
+    40,
+    88
+   ]
+  },
+  {
+   "code": "FR",
+   "name": "Freguesia · Brasilândia",
+   "pop": 800000,
+   "cls": [
+    0.55,
+    0.4,
+    0.05
+   ],
+   "mix": "popular",
+   "density": 0.7,
+   "jobs": 0.25,
+   "edu": 0.5,
+   "crime": 60,
+   "lv": 650,
+   "cond": 50,
+   "infra": 0.42,
+   "flood": 0.5,
+   "tourism": 0.02,
+   "zoning": 8,
+   "pos": [
+    36,
+    26
+   ]
+  },
+  {
+   "code": "GU",
+   "name": "Guaianases · Cidade Tiradentes",
+   "pop": 700000,
+   "cls": [
+    0.7,
+    0.27,
+    0.03
+   ],
+   "mix": "periferia",
+   "density": 0.6,
+   "jobs": 0.2,
+   "edu": 0.44,
+   "crime": 64,
+   "lv": 420,
+   "cond": 44,
+   "infra": 0.34,
+   "flood": 0.35,
+   "tourism": 0.01,
+   "zoning": 6,
+   "pos": [
+    92,
+    48
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "L1",
+   "name": "Linha 1-Azul",
+   "mode": "subway",
+   "stops": [
+    4,
+    0,
+    1,
+    6
+   ],
+   "freq": 20
+  },
+  {
+   "id": "L2",
+   "name": "Linha 2-Verde",
+   "mode": "subway",
+   "stops": [
+    1,
+    2,
+    5
+   ],
+   "freq": 16
+  },
+  {
+   "id": "L3",
+   "name": "Linha 3-Vermelha",
+   "mode": "subway",
+   "stops": [
+    3,
+    0,
+    5,
+    7
+   ],
+   "freq": 22
+  },
+  {
+   "id": "L4",
+   "name": "Linha 4-Amarela",
+   "mode": "subway",
+   "stops": [
+    0,
+    2,
+    1,
+    3
+   ],
+   "freq": 16
+  },
+  {
+   "id": "L5",
+   "name": "Linha 5-Lilás",
+   "mode": "subway",
+   "stops": [
+    1,
+    6,
+    8
+   ],
+   "freq": 12
+  },
+  {
+   "id": "CP7",
+   "name": "CPTM Rubi",
+   "mode": "train",
+   "stops": [
+    0,
+    3,
+    10
+   ],
+   "freq": 6
+  },
+  {
+   "id": "CP11",
+   "name": "CPTM Coral",
+   "mode": "train",
+   "stops": [
+    0,
+    5,
+    7,
+    11
+   ],
+   "freq": 8
+  },
+  {
+   "id": "CP9",
+   "name": "CPTM Esmeralda",
+   "mode": "train",
+   "stops": [
+    3,
+    6,
+    9
+   ],
+   "freq": 6
+  },
+  {
+   "id": "CBR",
+   "name": "Corredor de ônibus Sul",
+   "mode": "brt",
+   "stops": [
+    0,
+    6,
+    8
+   ],
+   "freq": 24
+  }
+ ]
+}

@@ -1,0 +1,695 @@
+{
+ "id": "new_york",
+ "name": "Nueva York",
+ "country": "Estados Unidos",
+ "currency": "USD",
+ "hemisphere": "norte",
+ "start_year": 2027,
+ "note": "Valores aproximados y comprimidos. 10 áreas que agrupan los cinco boroughs.",
+ "lot_area_m2": 2500,
+ "grid": [
+  8,
+  6
+ ],
+ "cost_scale": 6.0,
+ "construction_cost": 2.6,
+ "economic_model": "liberal",
+ "approval": 48,
+ "mayor_name": "Alcaldía",
+ "macro": {
+  "inflation": 0.028,
+  "interest": 0.045,
+  "growth": 0.018,
+  "volatility": 0.7,
+  "unemployment": 0.055,
+  "pop_growth": 0.002,
+  "commuter_share": 0.12
+ },
+ "wages": {
+  "baja": 2600,
+  "media": 5800,
+  "alta": 15500
+ },
+ "pension": 1700,
+ "util_cost": 180,
+ "rent_base": {
+  "residential": 38.0,
+  "office": 52.0,
+  "retail": 60.0,
+  "mixed": 45.0,
+  "hotel": 55.0,
+  "industrial": 18.0,
+  "logistics": 16.0
+ },
+ "car": {
+  "speed": 20,
+  "cost_km": 0.45,
+  "toll": 9.0,
+  "parking": 25.0,
+  "congestion": 1.0
+ },
+ "transit": {
+  "fare": 2.9,
+  "bus_speed": 12,
+  "rail_speed": 30
+ },
+ "taxes": {
+  "property": 0.0125,
+  "commercial": 0.045,
+  "industrial": 0.035
+ },
+ "budget": {
+  "revenue": 9100.0,
+  "shares": {
+   "property": 0.32,
+   "commercial": 0.36,
+   "industrial": 0.04,
+   "transfers": 0.22,
+   "fees": 0.06
+  },
+  "debt": 98000,
+  "cash": 7000,
+  "debt_limit": 1.5
+ },
+ "services": {
+  "education": [
+   2182.1,
+   0.6,
+   0.3
+  ],
+  "health": [
+   1091.0,
+   0.58,
+   0.35
+  ],
+  "security": [
+   1000.1,
+   0.5,
+   0.1
+  ],
+  "justice": [
+   227.3,
+   0.5,
+   0.0
+  ],
+  "transport": [
+   909.2,
+   0.58,
+   0.5
+  ],
+  "infrastructure": [
+   681.9,
+   0.56,
+   0.2
+  ],
+  "housing": [
+   454.6,
+   0.45,
+   0.25
+  ],
+  "industry": [
+   72.7,
+   0.45,
+   0.0
+  ],
+  "commerce": [
+   72.7,
+   0.5,
+   0.0
+  ],
+  "tourism": [
+   72.7,
+   0.6,
+   0.1
+  ],
+  "culture": [
+   227.3,
+   0.65,
+   0.1
+  ],
+  "environment": [
+   154.6,
+   0.5,
+   0.1
+  ],
+  "energy": [
+   100.0,
+   0.65,
+   0.95
+  ],
+  "water": [
+   181.8,
+   0.6,
+   0.1
+  ],
+  "waste": [
+   563.7,
+   0.6,
+   0.7
+  ],
+  "social": [
+   500.1,
+   0.5,
+   0.05
+  ]
+ },
+ "institutions": {
+  "council_name": "City Council",
+  "council_seats": 51,
+  "term_months": 48,
+  "first_election": 34,
+  "council_renewal": 48,
+  "first_council_election": 34,
+  "partial_renewal": false,
+  "max_terms": 2,
+  "runoff": 0.0,
+  "federal": false,
+  "press_freedom": 0.9,
+  "unions": 0.55,
+  "judicial_independence": 0.85,
+  "corruption": 10,
+  "national_election_offset": 22
+ },
+ "parties": [
+  {
+   "id": "dm",
+   "name": "Coalición Demócrata Municipal",
+   "econ": -0.15,
+   "social": -0.3,
+   "strength": 0.32,
+   "color": "#3a86c8"
+  },
+  {
+   "id": "wf",
+   "name": "Partido de las Familias Trabajadoras",
+   "econ": -0.6,
+   "social": -0.45,
+   "strength": 0.14,
+   "color": "#d7263d"
+  },
+  {
+   "id": "rp",
+   "name": "Partido Republicano de la Ciudad",
+   "econ": 0.55,
+   "social": 0.45,
+   "strength": 0.18,
+   "color": "#c0392b"
+  },
+  {
+   "id": "in",
+   "name": "Independientes Centristas",
+   "econ": 0.2,
+   "social": 0.0,
+   "strength": 0.12,
+   "color": "#f2c14e"
+  },
+  {
+   "id": "lb",
+   "name": "Partido Libertario",
+   "econ": 0.85,
+   "social": -0.3,
+   "strength": 0.04,
+   "color": "#ef8a17"
+  }
+ ],
+ "player_party": "dm",
+ "leaders": {
+  "governor": {
+   "title": "Gobernación del Estado de Nueva York",
+   "econ": -0.1,
+   "social": -0.2,
+   "relation": 55
+  },
+  "president": {
+   "title": "Presidencia de los Estados Unidos",
+   "econ": 0.4,
+   "social": 0.4,
+   "relation": 40
+  }
+ },
+ "ideology": {
+  "baja": [
+   -0.35,
+   -0.1
+  ],
+  "media": [
+   -0.05,
+   -0.2
+  ],
+  "alta": [
+   0.35,
+   -0.1
+  ]
+ },
+ "toll_zone": [
+  0
+ ],
+ "flood_base": 0.025,
+ "tourism_base": 1.8,
+ "investors": 22,
+ "investor_capital": 60000,
+ "districts": [
+  {
+   "code": "MD",
+   "name": "Midtown · Lower Manhattan",
+   "pop": 420000,
+   "cls": [
+    0.18,
+    0.37,
+    0.45
+   ],
+   "mix": "centro",
+   "density": 2.2,
+   "jobs": 6.0,
+   "edu": 0.8,
+   "crime": 42,
+   "lv": 14000,
+   "cond": 80,
+   "infra": 0.74,
+   "flood": 0.35,
+   "tourism": 1.0,
+   "zoning": 60,
+   "pos": [
+    50,
+    40
+   ],
+   "nb": [
+    [
+     1,
+     6.0
+    ],
+    [
+     2,
+     3.5
+    ],
+    [
+     5,
+     4.0
+    ],
+    [
+     9,
+     10.0
+    ]
+   ]
+  },
+  {
+   "code": "UM",
+   "name": "Upper Manhattan · Harlem",
+   "pop": 1200000,
+   "cls": [
+    0.4,
+    0.38,
+    0.22
+   ],
+   "mix": "residencial_medio",
+   "density": 1.8,
+   "jobs": 0.6,
+   "edu": 0.66,
+   "crime": 52,
+   "lv": 7000,
+   "cond": 64,
+   "infra": 0.62,
+   "flood": 0.25,
+   "tourism": 0.3,
+   "zoning": 30,
+   "pos": [
+    52,
+    22
+   ],
+   "nb": [
+    [
+     7,
+     3.5
+    ],
+    [
+     5,
+     6.0
+    ]
+   ]
+  },
+  {
+   "code": "DB",
+   "name": "Downtown Brooklyn · Williamsburg",
+   "pop": 900000,
+   "cls": [
+    0.25,
+    0.42,
+    0.33
+   ],
+   "mix": "residencial_alto",
+   "density": 1.5,
+   "jobs": 1.0,
+   "edu": 0.72,
+   "crime": 44,
+   "lv": 7500,
+   "cond": 72,
+   "infra": 0.66,
+   "flood": 0.45,
+   "tourism": 0.4,
+   "zoning": 30,
+   "pos": [
+    60,
+    52
+   ],
+   "nb": [
+    [
+     3,
+     6.0
+    ],
+    [
+     4,
+     6.0
+    ],
+    [
+     5,
+     5.0
+    ]
+   ]
+  },
+  {
+   "code": "SB",
+   "name": "South Brooklyn",
+   "pop": 1100000,
+   "cls": [
+    0.4,
+    0.45,
+    0.15
+   ],
+   "mix": "residencial_medio",
+   "density": 1.0,
+   "jobs": 0.3,
+   "edu": 0.6,
+   "crime": 46,
+   "lv": 4200,
+   "cond": 64,
+   "infra": 0.58,
+   "flood": 0.6,
+   "tourism": 0.1,
+   "zoning": 12,
+   "pos": [
+    58,
+    70
+   ],
+   "nb": [
+    [
+     4,
+     5.0
+    ],
+    [
+     9,
+     9.0
+    ]
+   ]
+  },
+  {
+   "code": "EB",
+   "name": "East Brooklyn",
+   "pop": 650000,
+   "cls": [
+    0.62,
+    0.32,
+    0.06
+   ],
+   "mix": "popular",
+   "density": 1.0,
+   "jobs": 0.3,
+   "edu": 0.52,
+   "crime": 62,
+   "lv": 2900,
+   "cond": 52,
+   "infra": 0.5,
+   "flood": 0.5,
+   "tourism": 0.02,
+   "zoning": 10,
+   "pos": [
+    72,
+    62
+   ],
+   "nb": [
+    [
+     6,
+     8.0
+    ]
+   ]
+  },
+  {
+   "code": "WQ",
+   "name": "Western Queens · LIC",
+   "pop": 1050000,
+   "cls": [
+    0.35,
+    0.47,
+    0.18
+   ],
+   "mix": "residencial_medio",
+   "density": 1.3,
+   "jobs": 0.8,
+   "edu": 0.62,
+   "crime": 38,
+   "lv": 5200,
+   "cond": 66,
+   "infra": 0.6,
+   "flood": 0.4,
+   "tourism": 0.2,
+   "zoning": 25,
+   "pos": [
+    68,
+    38
+   ],
+   "nb": [
+    [
+     6,
+     9.0
+    ]
+   ]
+  },
+  {
+   "code": "EQ",
+   "name": "Eastern Queens · JFK",
+   "pop": 1200000,
+   "cls": [
+    0.3,
+    0.52,
+    0.18
+   ],
+   "mix": "periferia",
+   "density": 0.7,
+   "jobs": 0.5,
+   "edu": 0.62,
+   "crime": 34,
+   "lv": 3600,
+   "cond": 72,
+   "infra": 0.6,
+   "flood": 0.45,
+   "tourism": 0.2,
+   "zoning": 8,
+   "pos": [
+    86,
+    50
+   ]
+  },
+  {
+   "code": "SBX",
+   "name": "South Bronx",
+   "pop": 650000,
+   "cls": [
+    0.68,
+    0.28,
+    0.04
+   ],
+   "mix": "popular",
+   "density": 1.1,
+   "jobs": 0.4,
+   "edu": 0.46,
+   "crime": 66,
+   "lv": 2500,
+   "cond": 48,
+   "infra": 0.46,
+   "flood": 0.4,
+   "tourism": 0.02,
+   "zoning": 15,
+   "pos": [
+    58,
+    10
+   ],
+   "nb": [
+    [
+     8,
+     5.0
+    ]
+   ]
+  },
+  {
+   "code": "NBX",
+   "name": "North Bronx",
+   "pop": 800000,
+   "cls": [
+    0.45,
+    0.45,
+    0.1
+   ],
+   "mix": "residencial_medio",
+   "density": 1.0,
+   "jobs": 0.3,
+   "edu": 0.56,
+   "crime": 50,
+   "lv": 2800,
+   "cond": 60,
+   "infra": 0.54,
+   "flood": 0.3,
+   "tourism": 0.02,
+   "zoning": 10,
+   "pos": [
+    64,
+    2
+   ],
+   "nb": [
+    [
+     5,
+     9.0
+    ]
+   ]
+  },
+  {
+   "code": "SI",
+   "name": "Staten Island",
+   "pop": 490000,
+   "cls": [
+    0.2,
+    0.55,
+    0.25
+   ],
+   "mix": "periferia",
+   "density": 0.5,
+   "jobs": 0.3,
+   "edu": 0.66,
+   "crime": 26,
+   "lv": 2900,
+   "cond": 76,
+   "infra": 0.6,
+   "flood": 0.55,
+   "tourism": 0.05,
+   "zoning": 6,
+   "pos": [
+    26,
+    82
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "S1",
+   "name": "Subway 1/2/3",
+   "mode": "subway",
+   "stops": [
+    0,
+    1,
+    7,
+    8
+   ],
+   "freq": 28
+  },
+  {
+   "id": "S4",
+   "name": "Subway 4/5/6",
+   "mode": "subway",
+   "stops": [
+    2,
+    0,
+    1,
+    7
+   ],
+   "freq": 30
+  },
+  {
+   "id": "SA",
+   "name": "Subway A/C",
+   "mode": "subway",
+   "stops": [
+    1,
+    0,
+    2,
+    4,
+    6
+   ],
+   "freq": 24
+  },
+  {
+   "id": "SN",
+   "name": "Subway N/Q/R/W",
+   "mode": "subway",
+   "stops": [
+    5,
+    0,
+    2,
+    3
+   ],
+   "freq": 26
+  },
+  {
+   "id": "S7",
+   "name": "Subway 7",
+   "mode": "subway",
+   "stops": [
+    0,
+    5,
+    6
+   ],
+   "freq": 22
+  },
+  {
+   "id": "SL",
+   "name": "Subway L",
+   "mode": "subway",
+   "stops": [
+    0,
+    2,
+    4
+   ],
+   "freq": 18
+  },
+  {
+   "id": "LIRR",
+   "name": "Long Island Rail Road",
+   "mode": "train",
+   "stops": [
+    0,
+    5,
+    6
+   ],
+   "freq": 10
+  },
+  {
+   "id": "MN",
+   "name": "Metro-North",
+   "mode": "train",
+   "stops": [
+    0,
+    1,
+    8
+   ],
+   "freq": 10
+  },
+  {
+   "id": "SIR",
+   "name": "Staten Island Railway + Ferry",
+   "mode": "train",
+   "stops": [
+    9,
+    0
+   ],
+   "freq": 6
+  },
+  {
+   "id": "SBS",
+   "name": "Select Bus Service",
+   "mode": "brt",
+   "stops": [
+    7,
+    8,
+    5
+   ],
+   "freq": 20
+  }
+ ]
+}

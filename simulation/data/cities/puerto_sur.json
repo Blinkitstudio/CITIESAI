@@ -1,0 +1,577 @@
+{
+ "id": "puerto_sur",
+ "name": "Puerto Sur",
+ "country": "Ficticio",
+ "currency": "USD",
+ "hemisphere": "sur",
+ "start_year": 2027,
+ "note": "Ciudad ficticia del prototipo (city.gd). Escala comprimida: 9 distritos en grilla 3x3.",
+ "lot_area_m2": 2500,
+ "grid": [
+  6,
+  5
+ ],
+ "cost_scale": 0.35,
+ "construction_cost": 0.9,
+ "economic_model": "mixta",
+ "approval": 50,
+ "mayor_name": "Intendencia",
+ "macro": {
+  "inflation": 0.05,
+  "interest": 0.09,
+  "growth": 0.02,
+  "volatility": 1.2,
+  "unemployment": 0.09,
+  "pop_growth": 0.003,
+  "commuter_share": 0.1
+ },
+ "wages": {
+  "baja": 480,
+  "media": 1050,
+  "alta": 2800
+ },
+ "pension": 330,
+ "util_cost": 28,
+ "rent_base": {
+  "residential": 7.0,
+  "office": 10.0,
+  "retail": 12.0,
+  "mixed": 8.5,
+  "hotel": 12.0,
+  "industrial": 4.0,
+  "logistics": 3.5
+ },
+ "car": {
+  "speed": 32,
+  "cost_km": 0.2,
+  "toll": 0.8,
+  "parking": 1.2,
+  "congestion": 0.6
+ },
+ "transit": {
+  "fare": 0.45,
+  "bus_speed": 18,
+  "rail_speed": 34
+ },
+ "taxes": {
+  "property": 0.012,
+  "commercial": 0.03,
+  "industrial": 0.025
+ },
+ "budget": {
+  "revenue": 92.0,
+  "shares": {
+   "property": 0.2,
+   "commercial": 0.42,
+   "industrial": 0.12,
+   "transfers": 0.2,
+   "fees": 0.06
+  },
+  "debt": 260,
+  "cash": 120,
+  "debt_limit": 0.8
+ },
+ "services": {
+  "education": [
+   18.6,
+   0.6,
+   0.3
+  ],
+  "health": [
+   16.6,
+   0.58,
+   0.35
+  ],
+  "security": [
+   9.8,
+   0.5,
+   0.1
+  ],
+  "justice": [
+   2.4,
+   0.5,
+   0.0
+  ],
+  "transport": [
+   9.8,
+   0.58,
+   0.5
+  ],
+  "infrastructure": [
+   7.3,
+   0.56,
+   0.2
+  ],
+  "housing": [
+   2.9,
+   0.4,
+   0.2
+  ],
+  "industry": [
+   0.8,
+   0.45,
+   0.0
+  ],
+  "commerce": [
+   0.8,
+   0.5,
+   0.0
+  ],
+  "tourism": [
+   0.8,
+   0.6,
+   0.1
+  ],
+  "culture": [
+   2.4,
+   0.65,
+   0.1
+  ],
+  "environment": [
+   1.7,
+   0.5,
+   0.1
+  ],
+  "energy": [
+   1.1,
+   0.55,
+   0.8
+  ],
+  "water": [
+   2.0,
+   0.6,
+   0.1
+  ],
+  "waste": [
+   6.1,
+   0.6,
+   0.7
+  ],
+  "social": [
+   5.4,
+   0.5,
+   0.05
+  ]
+ },
+ "institutions": {
+  "council_name": "Concejo Deliberante",
+  "council_seats": 24,
+  "term_months": 48,
+  "first_election": 40,
+  "council_renewal": 24,
+  "first_council_election": 16,
+  "partial_renewal": true,
+  "max_terms": 2,
+  "runoff": 0.0,
+  "federal": true,
+  "press_freedom": 0.75,
+  "unions": 0.6,
+  "judicial_independence": 0.55,
+  "corruption": 20,
+  "national_election_offset": 28
+ },
+ "parties": [
+  {
+   "id": "pv",
+   "name": "Movimiento Vecinal",
+   "econ": 0.0,
+   "social": 0.0,
+   "strength": 0.22,
+   "color": "#f2c14e"
+  },
+  {
+   "id": "pr",
+   "name": "Partido Renovador",
+   "econ": 0.55,
+   "social": 0.1,
+   "strength": 0.16,
+   "color": "#7b5ea7"
+  },
+  {
+   "id": "ft",
+   "name": "Frente del Trabajo",
+   "econ": -0.5,
+   "social": 0.1,
+   "strength": 0.2,
+   "color": "#3a86c8"
+  },
+  {
+   "id": "ve",
+   "name": "Verdes del Sur",
+   "econ": -0.15,
+   "social": -0.5,
+   "strength": 0.08,
+   "color": "#2bb673"
+  },
+  {
+   "id": "or",
+   "name": "Orden y Progreso",
+   "econ": 0.3,
+   "social": 0.65,
+   "strength": 0.08,
+   "color": "#555b6e"
+  }
+ ],
+ "player_party": "pv",
+ "leaders": {
+  "governor": {
+   "title": "Gobernación provincial",
+   "econ": -0.2,
+   "social": 0.1,
+   "relation": 50
+  },
+  "president": {
+   "title": "Presidencia de la Nación",
+   "econ": 0.3,
+   "social": 0.1,
+   "relation": 50
+  }
+ },
+ "ideology": {
+  "baja": [
+   -0.35,
+   0.15
+  ],
+  "media": [
+   0.0,
+   0.0
+  ],
+  "alta": [
+   0.4,
+   0.05
+  ]
+ },
+ "toll_zone": [
+  4
+ ],
+ "flood_base": 0.035,
+ "tourism_base": 0.5,
+ "investors": 8,
+ "investor_capital": 520,
+ "districts": [
+  {
+   "code": "LP",
+   "name": "Los Pinos",
+   "pop": 52000,
+   "cls": [
+    0.2,
+    0.55,
+    0.25
+   ],
+   "mix": "residencial_alto",
+   "density": 0.8,
+   "jobs": 0.3,
+   "edu": 0.66,
+   "crime": 34,
+   "lv": 1400,
+   "cond": 72,
+   "infra": 0.6,
+   "flood": 0.15,
+   "tourism": 0.1,
+   "zoning": 8,
+   "pos": [
+    20,
+    20
+   ],
+   "nb": [
+    [
+     1,
+     2.5
+    ],
+    [
+     3,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "NO",
+   "name": "Norte",
+   "pop": 61000,
+   "cls": [
+    0.35,
+    0.5,
+    0.15
+   ],
+   "mix": "residencial_medio",
+   "density": 0.8,
+   "jobs": 0.4,
+   "edu": 0.6,
+   "crime": 42,
+   "lv": 1100,
+   "cond": 64,
+   "infra": 0.55,
+   "flood": 0.2,
+   "tourism": 0.05,
+   "zoning": 8,
+   "pos": [
+    50,
+    20
+   ],
+   "nb": [
+    [
+     2,
+     2.5
+    ],
+    [
+     4,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "MI",
+   "name": "Mirador",
+   "pop": 45000,
+   "cls": [
+    0.12,
+    0.48,
+    0.4
+   ],
+   "mix": "residencial_alto",
+   "density": 0.9,
+   "jobs": 0.4,
+   "edu": 0.72,
+   "crime": 30,
+   "lv": 1700,
+   "cond": 78,
+   "infra": 0.64,
+   "flood": 0.1,
+   "tourism": 0.4,
+   "zoning": 10,
+   "pos": [
+    80,
+    20
+   ],
+   "nb": [
+    [
+     5,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "OE",
+   "name": "Oeste",
+   "pop": 66000,
+   "cls": [
+    0.55,
+    0.38,
+    0.07
+   ],
+   "mix": "popular",
+   "density": 0.6,
+   "jobs": 0.3,
+   "edu": 0.5,
+   "crime": 58,
+   "lv": 650,
+   "cond": 50,
+   "infra": 0.42,
+   "flood": 0.35,
+   "tourism": 0.02,
+   "zoning": 5,
+   "pos": [
+    20,
+    50
+   ],
+   "nb": [
+    [
+     4,
+     2.5
+    ],
+    [
+     6,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "CE",
+   "name": "Centro",
+   "pop": 48000,
+   "cls": [
+    0.3,
+    0.48,
+    0.22
+   ],
+   "mix": "centro",
+   "density": 1.3,
+   "jobs": 3.2,
+   "edu": 0.64,
+   "crime": 55,
+   "lv": 2000,
+   "cond": 62,
+   "infra": 0.6,
+   "flood": 0.2,
+   "tourism": 0.8,
+   "zoning": 22,
+   "pos": [
+    50,
+    50
+   ],
+   "nb": [
+    [
+     5,
+     2.5
+    ],
+    [
+     7,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "PU",
+   "name": "Puerto",
+   "pop": 40000,
+   "cls": [
+    0.48,
+    0.42,
+    0.1
+   ],
+   "mix": "industrial",
+   "density": 0.7,
+   "jobs": 1.2,
+   "edu": 0.52,
+   "crime": 60,
+   "lv": 850,
+   "cond": 52,
+   "infra": 0.45,
+   "flood": 0.6,
+   "tourism": 0.4,
+   "zoning": 8,
+   "pos": [
+    80,
+    50
+   ],
+   "nb": [
+    [
+     8,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "EP",
+   "name": "El Prado",
+   "pop": 57000,
+   "cls": [
+    0.25,
+    0.55,
+    0.2
+   ],
+   "mix": "residencial_medio",
+   "density": 0.7,
+   "jobs": 0.3,
+   "edu": 0.62,
+   "crime": 38,
+   "lv": 1050,
+   "cond": 68,
+   "infra": 0.56,
+   "flood": 0.25,
+   "tourism": 0.05,
+   "zoning": 6,
+   "pos": [
+    20,
+    80
+   ],
+   "nb": [
+    [
+     7,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "ES",
+   "name": "Estación",
+   "pop": 50000,
+   "cls": [
+    0.4,
+    0.5,
+    0.1
+   ],
+   "mix": "industrial",
+   "density": 0.7,
+   "jobs": 0.9,
+   "edu": 0.56,
+   "crime": 50,
+   "lv": 800,
+   "cond": 56,
+   "infra": 0.5,
+   "flood": 0.3,
+   "tourism": 0.05,
+   "zoning": 8,
+   "pos": [
+    50,
+    80
+   ],
+   "nb": [
+    [
+     8,
+     2.5
+    ]
+   ]
+  },
+  {
+   "code": "RI",
+   "name": "Ribera",
+   "pop": 38000,
+   "cls": [
+    0.6,
+    0.34,
+    0.06
+   ],
+   "mix": "periferia",
+   "density": 0.5,
+   "jobs": 0.25,
+   "edu": 0.48,
+   "crime": 52,
+   "lv": 500,
+   "cond": 48,
+   "infra": 0.38,
+   "flood": 0.7,
+   "tourism": 0.2,
+   "zoning": 4,
+   "pos": [
+    80,
+    80
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "B1",
+   "name": "Bus 1 Norte-Centro-Estación",
+   "mode": "bus",
+   "stops": [
+    1,
+    4,
+    7
+   ],
+   "freq": 8
+  },
+  {
+   "id": "B2",
+   "name": "Bus 2 Oeste-Centro-Puerto",
+   "mode": "bus",
+   "stops": [
+    3,
+    4,
+    5
+   ],
+   "freq": 8
+  },
+  {
+   "id": "TR",
+   "name": "Tren de la Costa",
+   "mode": "train",
+   "stops": [
+    2,
+    5,
+    8
+   ],
+   "freq": 4
+  }
+ ]
+}
