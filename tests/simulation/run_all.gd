@@ -16,6 +16,7 @@ const TESTS = [
 	"res://tests/simulation/test_balance_10y.gd",
 	"res://tests/simulation/test_divergence.gd",
 	"res://tests/simulation/test_performance.gd",
+	"res://tests/simulation/test_mayor_ui.gd",
 ]
 
 class T:
@@ -57,8 +58,11 @@ func _init() -> void:
 				continue
 			t.current = path.get_file().get_basename() + "." + name
 			var before = t.failures
+			var checks0 = t.checks
 			var s0 = Time.get_ticks_msec()
 			inst.call(name, t)
+			if t.checks == checks0:
+				t.check(false, "la prueba no llegó a verificar nada (¿error de script?)")
 			ran += 1
 			print("%s %s (%d ms)" % ["ok   " if t.failures == before else "FALLÓ", t.current, Time.get_ticks_msec() - s0])
 	print("\n%d pruebas, %d verificaciones, %d fallas, %.1f s" % [ran, t.checks, t.failures, (Time.get_ticks_msec() - t0) / 1000.0])

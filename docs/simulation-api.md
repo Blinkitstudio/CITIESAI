@@ -339,6 +339,63 @@ El estado es un `Dictionary` de datos planos: no contiene nodos ni recursos.
 5. Para el mapa nuevo, conectar `city.engine.district_updated` y las demás
    señales.
 
+## Panel del intendente (`mayor_ui/`)
+
+Interfaz de gobierno lista para usar, armada por código: no tiene escenas,
+recursos `.tres` ni imágenes, y no toca los archivos de Codex. Solo lee del
+motor (`get_city_summary`, `get_district_snapshots`, `get_history`) y le manda
+acciones con `apply_action`. Se actualiza una vez por mes simulado o después
+de cada acción.
+
+| Archivo | Qué es |
+|---|---|
+| `mayor_ui/mayor_panel.gd` | El panel (`Control` de pantalla completa). |
+| `mayor_ui/district_map.gd` | Minimapa esquemático de distritos, coloreado por indicador. |
+| `mayor_ui/sparkline.gd` | Mini gráfico de tendencia. |
+| `mayor_ui/ui_theme.gd` | Paleta y `Theme` oscuro. |
+| `mayor_ui/demo.gd` | Demo independiente. |
+
+Probarlo solo:
+
+```bash
+godot --path . --script mayor_ui/demo.gd -- buenos_aires 7
+```
+
+Montarlo sobre el mapa de Codex:
+
+```gdscript
+var panel = preload("res://mayor_ui/mayor_panel.gd").new()
+panel.show_minimap = false     # el mapa lo dibuja la escena de Codex
+add_child(panel)               # dentro de un CanvasLayer, encima del mapa
+panel.start_game("buenos_aires", 1234)
+# o, si la escena ya tiene un motor: panel.attach(engine)
+# si la escena ya avanza el tiempo: panel.drive_time = false
+```
+
+Integración con el mapa:
+
+- `panel.select_district(id)`: el mapa de Codex avisa al panel qué distrito tocó el jugador.
+- La señal `district_selected(id)` avisa al mapa qué distrito eligió el jugador en el panel.
+- La señal `action_applied(action, result)` permite animar las obras, líneas y leyes en el mapa.
+
+Contenido:
+
+- **Barra superior:** caja, saldo, deuda, aprobación, desempleo, inflación y régimen; tiempo (pausa, x1, x2, x4, +1 mes); menú Partida (nueva partida por ciudad, guardar, cargar); botón para ocultar el panel.
+- **Columna izquierda:** decisiones pendientes con sus opciones, y noticias.
+- **Resumen:** 10 indicadores con tendencia de los últimos 36 meses, aprobación por clase y datos de la ciudad.
+- **Presupuesto:** ingresos y gastos desglosados, calificación, margen de deuda, impuestos, toma y pago de deuda, indexación.
+- **Ministerios:** los 16, con calidad, presupuesto, participación privada y huelgas; editor de presupuesto y de privatización.
+- **Política:** Concejo (bancas e intención de voto), proyectos de ley, negociación con partidos, gobernación y presidencia, campaña y promesas, transparencia, enfoque policial y régimen (emergencia, reelección, autogolpe).
+- **Obras:** obra pública por distrito con costo estimado, obras en curso, nueva línea de transporte con paradas en orden, tarifa, peaje y tarifa social.
+- **Distritos:** ranking por indicador, ficha del distrito y zonificación.
+- **Economía:** los 6 modelos económicos con sus costos y beneficios, alquileres, regulación, impuesto a baldíos, control de precios, acuerdos comerciales y expropiación.
+
+Los botones de las medidas que requieren ley dicen "Enviar al Concejo" en
+democracia con Concejo, y "Decretar" en emergencia, en dictadura o con
+instituciones simplificadas.
+
+Teclas: barra espaciadora (pausa / continuar), `N` (avanzar un mes), `P` (mostrar u ocultar el panel).
+
 ## Exportación
 
 Las ciudades son archivos `.json` dentro de `simulation/data/cities/`. Al
@@ -365,6 +422,7 @@ godot --headless --path . --script tests/simulation/run_all.gd -- balance   # fi
 | `test_balance_10y.gd` | 10 años sin intervención en las 5 ciudades con 3 semillas, y 10 años con cada modelo económico: sin NaN y en rangos plausibles. |
 | `test_divergence.gd` | Dos estrategias opuestas, misma ciudad y semilla: ciudades distintas después de 10 años. |
 | `test_performance.gd` | Costo por mes y tamaño de la partida guardada. |
+| `test_mayor_ui.gd` | El panel muestra los datos del motor y sus controles generan acciones (obras, líneas, leyes, decisiones, guardado). |
 
 ## Ampliar
 
