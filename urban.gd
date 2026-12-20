@@ -1,5 +1,6 @@
 extends SubViewport
 
+const Corner=preload("res://esquina.gd")
 var camera=Camera3D.new()
 var sun=DirectionalLight3D.new()
 var env=Environment.new()
@@ -24,7 +25,7 @@ func _init():
 	add_child(camera)
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect=Camera3D.KEEP_WIDTH
-	camera.far=600
+	camera.far=1800
 	add_child(sun)
 	sun.rotation_degrees=Vector3(-46,-32,0)
 	sun.shadow_enabled=true
@@ -48,7 +49,12 @@ void vertex(){
 void fragment(){
  vec3 c=COLOR.rgb;
  float grit=fract(sin(dot(floor(wp*5.),vec3(17.21,91.17,4.37)))*437.27);
- ALBEDO=c*(0.94+0.09*grit);
+ ALBEDO=c*(0.91+0.14*grit);
+ if (COLOR.a<0.65) {
+  float reflection=0.5+0.5*sin(wp.x*0.7+wp.z*0.52+wp.y*0.19);
+  ALBEDO=mix(c,vec3(.36,.53,.63),reflection*.48);
+  ROUGHNESS=.29;
+ }
  if(COLOR.a<0.65){
   float on=step(0.38,fract(sin(dot(floor(wp*0.45),vec3(44.,7.,37.)))*57.));
   EMISSION=vec3(1.,0.64,0.26)*night*on;
@@ -72,11 +78,14 @@ func screen(p):
 	return camera.unproject_position(p)+Vector2(0,76)
 
 func light(t,night,dusk):
+	update_blocks()
+	life.update(t)
+	animate_sites(t)
 	move_traffic(t)
-	sun.light_energy=1.18-night*1.08
+	sun.light_energy=0.92-night*0.84
 	sun.light_color=Color("fff0d6").lerp(Color("ff9c59"),dusk)
 	env.ambient_light_color=Color("d9e4f3").lerp(Color("6485ba"),night)
-	env.ambient_light_energy=0.62-night*0.16
+	env.ambient_light_energy=0.49-night*0.06
 	material.set_shader_parameter("night",night)
 	foliage.set_shader_parameter("clock",t)
 	render_target_update_mode=SubViewport.UPDATE_ONCE
@@ -137,6 +146,16 @@ func building(floors,variant):
 		for a in [-1,1]:
 			solid(Vector3(length*.34*a,.45,0),Vector3(.74,.66,2.32 if bus else 1.93),"232d31")
 		if bus:
+			for side in [-1,1]:
+				solid(Vector3(0,.94,side*1.12),Vector3(9.42,.2,.08),"f6edce")
+				for x in [-3.7,1.8]:
+					solid(Vector3(x,1.28,side*1.14),Vector3(1.18,1.79,.075),"23333d")
+					solid(Vector3(x,1.28,side*1.19),Vector3(.07,1.79,.04),"8aa7b1")
+				for x in [-3.2,3.2]:
+					for k in 8:
+						var a=k*PI/4
+						solid(Vector3(x+cos(a)*.28,.52+sin(a)*.28,side*1.2),Vector3(.31,.31,.09),"192429")
+					solid(Vector3(x,.52,side*1.27),Vector3(.32,.32,.08),"b5bec1")
 			for a in range(-4,5): solid(Vector3(a,1.78,0),Vector3(.09,1.12,2.05),"edeedd")
 	elif variant!=9:
 		solid(Vector3(0,h/2,0),Vector3(10,h,9),facade)
@@ -177,7 +196,7 @@ func building(floors,variant):
 		var y=f*2.75+1.5
 		for side in [0,1,2,3]:
 			var out=[Vector3.BACK,Vector3.RIGHT,Vector3.FORWARD,Vector3.LEFT][side]
-			if side==2: continue
+			if side==2 and code!="ba": continue
 			var across=Vector3.RIGHT if side%2==0 else Vector3.BACK
 			var base=out*(4.52 if side%2==0 else 5.02)+Vector3.UP*y
 			for n in 4:
@@ -225,13 +244,63 @@ func oriented(pos,dimensions,tint,angle):
 	box(pos,dimensions,tint)
 	parts.stone[-1][0].basis=Basis(Vector3.UP,angle)*Basis.from_scale(dimensions)
 
-func vehicle(a,b,bus,index):
+# Orient the bevel toward the two street fronts of the parcel.
+func corner_yaw(base,angle,roads):
+	var sides=[]
+	for road in roads:
+		var a=Vector3(road[1],0,road[2])
+		var b=Vector3(road[3],0,road[4])
+		var delta=Geometry3D.get_closest_point_to_segment(base,a,b)-base
+		if delta.length()>road[0]*.5+13: continue
+		var normal=delta.normalized().rotated(Vector3.UP,-angle)
+		if absf(normal.x)>.84: sides.append(0 if normal.x>0 else 2)
+		if absf(normal.z)>.84: sides.append(1 if normal.z>0 else 3)
+	for k in 4:
+		if k in sides and (k+1)%4 in sides: return angle-k*PI*.5
+	return null
+
+func corner_mesh(floors,classic):
+	var id="ochava-"+str(classic)+"-"+str(floors)
+	if not cache.has(id): cache[id]=Corner.new().make(floors,classic,material)
+	return cache[id]
+
+func stop_platform(side,z):
+	var p=Vector3(side*9.5,0,z)
+	var sign=Label3D.new()
+	sign.text="METROBUS   /   9 DE JULIO"
+	sign.font_size=44
+	sign.pixel_size=.009
+	sign.modulate=Color("fff3bb")
+	sign.outline_size=6
+	sign.position=p+Vector3(-side*1.94,3.5,0)
+	sign.rotation.y=-side*PI/2
+	world.add_child(sign)
+	box(p+Vector3(-side*1.86,3.5,0),Vector3(.12,.73,6.4),"20323b")
+	box(p+Vector3.UP*.27,Vector3(3.4,.55,18),"b9b8af")
+	box(p+Vector3(-side*1.44,.58,0),Vector3(.26,.1,18),"efbf33")
+	for x in [-1.22,1.22]:
+		for offset in [-6,0,6]:
+			box(p+Vector3(x,2.1,offset),Vector3(.14,3.2,.16),"37494e")
+	for k in range(-3,4):
+		box(p+Vector3(0,3.86,k*1.83),Vector3(3.65,.14,1.78),"789ca0")
+	for x in [-1.84,1.84]:
+		box(p+Vector3(x,3.7,0),Vector3(.12,.45,13.1),"f5bd1c")
+	box(p+Vector3(side*1.25,1.69,0),Vector3(.09,2.12,11.8),"71a4af")
+	box(p+Vector3(.44*side,1,0),Vector3(.65,.24,5),"37444d")
+	for end in [-1,1]:
+		box(p+Vector3(0,3.5,end*6.61),Vector3(3.7,.68,.12),"192e36")
+		for mark in range(-2,3):
+			box(p+Vector3(mark*.49,3.5,end*6.69),Vector3(.34,.2,.06),"f9df91")
+		for k in 4:
+			box(p+Vector3(0,.41-k*.11,end*(9.25+k*.5)),Vector3(3.25,.22,.55),"c1baa7")
+
+func vehicle(a,b,bus,index,rapid=false):
 	var node=Node3D.new()
 	world.add_child(node)
 	var body=MeshInstance3D.new()
 	body.mesh=building(0,21 if bus else 22+index%4)
 	node.add_child(body)
-	traffic.append([node,a,b,bus,index])
+	traffic.append([node,a,b,bus,index,rapid])
 
 func move_traffic(t):
 	for trip in traffic:
@@ -240,6 +309,17 @@ func move_traffic(t):
 		var d=a.direction_to(b)
 		var l=a.distance_to(b)
 		var phase=fposmod(t*(6 if trip[3] else 9)+trip[4]*19,l*2)
+		if trip[5]:
+			var cycle=fposmod(t+(trip[4]-31)*3.8,28.0)
+			var path=[0.,24.,24.,64.,64.,l]
+			var times=[0.,3.,6.,11.,14.,28.]
+			for k in 5:
+				if cycle<=times[k+1]:
+					phase=lerpf(path[k],path[k+1],smoothstep(times[k],times[k+1],cycle))
+					break
+			trip[0].position=a+d*phase
+			trip[0].rotation.y=atan2(-d.z,d.x)
+			continue
 		if phase>l: d=-d
 		trip[0].position=a.lerp(b,pingpong(phase,l)/l)+Vector3(-d.z,0,d.x)*1.5
 		trip[0].rotation.y=atan2(-d.z,d.x)
@@ -286,17 +366,30 @@ func rebuild(city,selected,zoom):
 	parts.clear()
 	clouds.clear()
 	traffic.clear()
+	property_nodes.clear()
+	rings.clear()
+	outskirts.clear()
+	outer_lots.clear()
+	sites.clear()
+	road_project.clear()
 	var j=selected
+	current=j
 	var central=code=="ba" and j==31
 	camera.size=149 if central else 114
 	focus=Vector3(0,16 if central else 6,0)
-	home=focus+Vector3(142,166,187)
+	home=focus+Vector3(142,166,187)*3
+	default_home=home
+	default_size=camera.size
 	camera.position=home
 	camera.look_at(focus)
-	box(Vector3(0,-.55,0),Vector3(560,1,560),"839066")
+	box(Vector3(0,-.55,0),Vector3(2100,1,2100),"839066")
 	var roads=scenes[j][0]
 	exits=street_exits(j,roads,scenes[j][2])
 	var lots=scenes[j][1]
+	district_grid()
+	park.prepare(self,j,lots)
+	park.park()
+	life.populate(self,city,j,roads)
 	var joins={}
 	for segment in roads:
 		var w=segment[0]
@@ -305,8 +398,8 @@ func rebuild(city,selected,zoom):
 		var direction=a.direction_to(b)
 		for tip in [a,b]:
 			joins[tip]=maxf(joins.get(tip,0.0),w)
-		if maxf(absf(a.x),absf(a.z))>=165: a-=direction*110
-		if maxf(absf(b.x),absf(b.z))>=165: b+=direction*110
+		if maxf(absf(a.x),absf(a.z))>=165: a=a*160/maxf(absf(a.x),absf(a.z))
+		if maxf(absf(b.x),absf(b.z))>=165: b=b*160/maxf(absf(b.x),absf(b.z))
 		var length=a.distance_to(b)
 		var angle=atan2(-direction.z,direction.x)
 		var mid=(a+b)*.5
@@ -336,19 +429,28 @@ func rebuild(city,selected,zoom):
 			var road=Vector3(x,.17,direction*102)
 			oriented(road,Vector3(7,.14,178),"874939d0",0)
 			oriented(road+Vector3(3.4,.1,0),Vector3(.2,.06,178),"fbdd82d0",0)
-			for z in [42,82]:
-				box(Vector3(x+direction*4,1.65,direction*z),Vector3(.32,3.2,.32),"343b45")
-				box(Vector3(x+direction*4,3.25,direction*z),Vector3(2.8,.25,12),"47798a")
-			vehicle(road-Vector3(0,0,83),road+Vector3(0,0,83),true,30+direction)
-		for a in [-1,1]:
-			for b in [-1,1]:
-				for k in 7: tree(Vector3(a*12,0,b*(30+8*k)))
+			for z in [43,83]: stop_platform(direction,z*direction)
+			for offset in [0,3]:
+				vehicle(Vector3(direction*6,.15,direction*19),Vector3(direction*6,.15,direction*185),true,30+direction+offset,true)
+			for k in 10:
+				var lamp=Vector3(direction*15,0,direction*(24+10*k))
+				tree(lamp)
+				box(lamp+Vector3(1,2.5,0),Vector3(.13,5,.13),"465355")
+				box(lamp+Vector3(1,5,0),Vector3(.65,.23,.65),"ffebad80")
+			for k in 8:
+				box(Vector3(direction*(2+k*1.28),.27,direction*16),Vector3(.59,.04,2.4),"e9e5dbd0")
+	if city.jobs.has(j) and city.jobs[j][0] in [0,5]:
+		for segment in roads:
+			if Vector2(segment[1],segment[2]).distance_to(Vector2(segment[3],segment[4]))>28:
+				pave(segment,city.jobs[j],city.TIME[city.jobs[j][0]])
+				break
 	var w=city.built[j]
 	heritage="paris" if code=="ba" and j in [27,28] else ("madrid" if code=="ba" and j in [16,32] else "")
 	if code=="ba" and j==5: initial_boca=true
 	else: initial_boca=false
 	var initial_density=[54,55,67,32,78,42,33,51,25][j%9]
 	for n in lots.size():
+		if n in park.lots: continue
 		var parcel=lots[n]
 		var base=Vector3(parcel[0],0,parcel[1])
 		var angle=parcel[2]
@@ -373,15 +475,8 @@ func rebuild(city,selected,zoom):
 		var public_work=n==6 and city.jobs.has(j) and city.jobs[j][0] in [1,2,3]
 		if public_work or (pending and n%3==1):
 			var job=city.jobs[j] if public_work else city.projects[j]
-			var levels=1+((city.TIME[job[0]] if public_work else 2)-job[1])*2
-			for floor_index in levels:
-				oriented(base+Vector3.UP*(floor_index*2.7+0.45),Vector3(size_x-.4,.35,9.6),"ada79a",angle)
-			for a in [-4,0,4]:
-				for b in [-4,4]:
-					box(base+Vector3(a,levels*1.35,b),Vector3(.44,levels*2.7,.44),"9f9184")
-			box(base+Vector3(6,9,0),Vector3(.8,18,.8),"efaa21")
-			box(base+Vector3(0,17,0),Vector3(19,.72,.8),"ffbd29")
-			box(base+Vector3(-6,13,0),Vector3(.12,8,.12),"34363b")
+			var duration=city.TIME[job[0]] if public_work else 2
+			add_site(base,angle,size_x,duration,job[1],2 if merged else floors+1,public_work)
 			clouds.append([base+Vector3(3,1,1),true])
 		elif (n==7 and w[1]) or (n>10 and n%29==0):
 			box(base+Vector3.UP*.24,Vector3(7,.1,6),"58a5add0")
@@ -399,11 +494,25 @@ func rebuild(city,selected,zoom):
 				variant=10
 			elif floors>=2 and n%3==0: variant=11
 			var block=MeshInstance3D.new()
-			block.mesh=building(floors,variant)
+			var yaw=corner_yaw(base,angle,roads) if sector<0 and n!=6 and n!=8 else null
+			if central and n==2: yaw=PI*.5
+			var classic=code=="ba" and j in [16,27,28,31,32] and sector<0
+			if yaw!=null:
+				block.mesh=corner_mesh(clampi(floors,3,5) if classic else clampi(floors,1,4),classic)
+				block.rotation.y=angle if yaw==null else yaw
+				block.name=("EsquinaFrancesa" if classic else "Ochava")+str(n)
+			else:
+				block.mesh=building(floors,variant)
+				block.rotation.y=angle
 			world.add_child(block)
-			block.rotation.y=angle
 			if merged: block.scale.x=2.36
 			block.position=base+Vector3.UP*.22
+			var corner=yaw!=null
+			var school=n==6 and w[3]==1
+			var shop="" if sector>=0 or school else book.shop(code,j,n,variant,corner)
+			if shop!="": signage(block,shop,corner)
+			var actual=clampi(floors,3,5)+1 if corner and classic else (clampi(floors,1,4)+1 if corner else floors)
+			register(n,block.transform,block.mesh.get_aabb(),actual,variant,sector,shop,corner,school)
 			if variant==9:
 				clouds.append([base+block.basis*Vector3(4.5,10,-3),false])
 			elif n==0 and season==2:
@@ -425,12 +534,12 @@ func rebuild(city,selected,zoom):
 			disc.bottom_radius=.5
 			disc.material=material
 			mm.mesh=disc
-		elif group=="tree":
+		elif group=="tree" or group=="petal":
 			var ball=SphereMesh.new()
 			ball.radial_segments=7
 			ball.rings=4
 			ball.height=1
-			ball.material=foliage
+			ball.material=foliage if group=="tree" else material
 			mm.mesh=ball
 		else:
 			mm.mesh=BoxMesh.new()
@@ -443,3 +552,321 @@ func rebuild(city,selected,zoom):
 		batch.multimesh=mm
 		world.add_child(batch)
 	parts.clear()
+
+func inspect_site(id):
+	if id==0:
+		camera.position=default_home
+		home=default_home
+		camera.size=default_size
+		camera.look_at(focus)
+		return
+	var target=Vector3(0,16,0)
+	var offset=Vector3(142,166,187)
+	camera.size=149
+	if id==1:
+		target=Vector3(-37.75,9.5,12.35)
+		offset=Vector3(148,100,-146)
+		camera.size=43
+	elif id==2:
+		target=Vector3(6,2,43)
+		offset=Vector3(-114,96,108)
+		camera.size=41
+	if id==3:
+		target=park.center+Vector3.UP*park.height*.6
+		camera.size=54+park.height
+		offset=Vector3(115,181,115)
+	if id==4:
+		target=life.point+Vector3.UP*1.3
+		camera.size=30
+		offset=Vector3(22,189,110)
+	if id==5 and sites:
+		target=sites[0][0].position+Vector3.UP*6
+		camera.size=49
+		offset=Vector3(95,190,90)
+	if id==5 and road_project:
+		target=road_project[0].position+road_project[0].basis.x*road_project[5]*.5
+		camera.size=54
+		offset=Vector3(105,220,112)
+	home=target+offset*3
+	camera.position=home
+	camera.look_at(target)
+var book=preload("res://property_book.gd").new()
+var park=preload("res://parks.gd").new()
+var life=preload("res://streets.gd").new()
+var current=0
+var property_nodes={}
+var rings={}
+var outskirts={}
+var outer_lots={}
+var active_city
+var default_home=Vector3.ZERO
+var default_size=0.0
+
+func begin_mesh():
+	vertices.clear()
+	colors.clear()
+	normals.clear()
+	indices.clear()
+
+func finish_mesh(id):
+	var data=[]
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX]=vertices
+	data[Mesh.ARRAY_NORMAL]=normals
+	data[Mesh.ARRAY_COLOR]=colors
+	data[Mesh.ARRAY_INDEX]=indices
+	var mesh=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	mesh.surface_set_material(0,material)
+	cache[id]=mesh
+	return mesh
+
+func person_mesh(tint,cop):
+	var id="walker"+tint
+	if cache.has(id): return cache[id]
+	begin_mesh()
+	for a in [-1,1]:
+		solid(Vector3(a*.127,.37,.065*a),Vector3(.19,.74,.24),"28313d")
+		solid(Vector3(a*.3,1.03,0),Vector3(.13,.55,.17),tint)
+	solid(Vector3(0,1,0),Vector3(.47,.66,.32),tint)
+	solid(Vector3(0,1.54,0),Vector3(.34,.39,.35),"c48d68")
+	solid(Vector3(0,1.73,0),Vector3(.39,.12,.46),"132e4e" if cop else "483c36")
+	if cop: solid(Vector3(0,1.2,0),Vector3(.51,.12,.35),"f8e06b")
+	return finish_mesh(id)
+
+func responder_mesh(medical):
+	var id="response"+str(medical)
+	if cache.has(id): return cache[id]
+	begin_mesh()
+	solid(Vector3(0,.75,0),Vector3(4.8,.95,2.14),"f7faf6")
+	solid(Vector3(0,1.44,0),Vector3(3.36,.61,1.93),"293b51")
+	solid(Vector3(0,1.81,0),Vector3(3.5,.19,2.04),"eef5f6")
+	solid(Vector3(0,1,0),Vector3(4.83,.53,2.22),"f0ede7" if medical else "124791")
+	for a in [-1,1]:
+		solid(Vector3(1.47*a,.4,0),Vector3(.81,.69,2.32),"20282c")
+		solid(Vector3(1.47*a,.4,0),Vector3(.38,.36,2.36),"9fabb0")
+	if medical:
+		solid(Vector3(0,1.44,.98),Vector3(.58,.14,.04),"ec4242")
+		solid(Vector3(0,1.44,.98),Vector3(.14,.58,.04),"ec4242")
+	return finish_mesh(id)
+
+func signage(block,shop,corner):
+	var pizza=shop=="Pizzería La Esquina"
+	var sign=Label3D.new()
+	sign.text="PIZZERÍA   LA ESQUINA" if pizza else shop.to_upper()
+	sign.font_size=56
+	sign.pixel_size=.0084
+	sign.outline_size=5
+	sign.modulate=Color("fff0c3")
+	var front=Vector3(-1.24,2.18,5.38) if corner else Vector3(0,2.06,4.83)
+	sign.position=front
+	block.add_child(sign)
+	if pizza and corner:
+		var diagonal=Label3D.new()
+		diagonal.text="PIZZA"
+		diagonal.font_size=76
+		diagonal.outline_size=9
+		diagonal.pixel_size=.011
+		diagonal.position=Vector3(4.03,2.09,4.03)
+		diagonal.rotation.y=PI/4
+		diagonal.modulate=Color("ffe5a7")
+		block.add_child(diagonal)
+	var id="shop"+str(pizza)
+	var display=MeshInstance3D.new()
+	if not cache.has(id):
+		begin_mesh()
+		solid(Vector3(0,0,-.11),Vector3(6.35,.72,.16),"792e23" if pizza else "24534e")
+		for i in 15:
+			solid(Vector3((i-7)*.42,.52,.14),Vector3(.42,.27,1.3),"f0d9ab" if i%2==0 else ("b53327" if pizza else "227057"))
+		if pizza:
+			for side in [-1,1]:
+				solid(Vector3(side*1.67,-1.35,.71),Vector3(.13,1.32,.13),"392928")
+				solid(Vector3(side*1.67,-.87,.71),Vector3(.94,.09,.86),"c48754")
+				for x in [-1,1]:
+					solid(Vector3(side*1.67+.73*x,-1.38,.71),Vector3(.44,.72,.42),"732b23")
+		finish_mesh(id)
+	display.mesh=cache[id]
+	display.position=front
+	block.add_child(display)
+
+func pick_building(pos):
+	var eye=camera.project_ray_origin(pos)
+	var dir=camera.project_ray_normal(pos)
+	var best=INF
+	var id=-1
+	for k in property_nodes:
+		var entry=property_nodes[k]
+		var inv=entry.transform.affine_inverse()
+		var p=entry.bounds.intersects_ray(inv*eye,inv.basis*dir)
+		if p==null: continue
+		var dist=eye.distance_to(entry.transform*p)
+		if dist<best:
+			best=dist
+			id=k
+	return id
+
+func register(id,transform,bounds,floors,variant,sector,shop,corner,school):
+	property_nodes[id]={"id":id,"transform":transform,"bounds":bounds,"floors":floors,"variant":variant,"sector":sector,"shop":shop,"corner":corner,"public_use":school}
+
+func district_grid():
+	# The compact core is joined to a continuous lattice of outer streets.
+	for side in [-1,1]:
+		for k in 14:
+			var r=side*(160+64*k)
+			for s in [0,1]:
+				var p=Vector3(r,0,0) if s==0 else Vector3(0,0,r)
+				var size=Vector3(8,.18,2024) if s==0 else Vector3(2024,.18,8)
+				box(p,size+Vector3(4,-.08,4),"bcb8a7")
+				box(p+Vector3.UP*.04,size,"434a50d0")
+		for k in [-96,-32,32,96]:
+			for s in [0,1]:
+				var p=Vector3(k,0,side*584) if s==0 else Vector3(side*584,0,k)
+				var size=Vector3(8,.18,848) if s==0 else Vector3(848,.18,8)
+				box(p,size+Vector3(4,-.08,4),"bcb8a7")
+				box(p+Vector3.UP*.04,size,"434a50d0")
+
+func update_blocks():
+	var target=camera.position-camera.global_basis.z*(camera.position.y/camera.global_basis.z.y)
+	var cell=Vector2i(roundi(target.x/64),roundi(target.z/64))
+	var reach=ceili(camera.size*.79/64)+1
+	var token=Vector3i(cell.x,cell.y,reach)
+	if rings.has(token): return
+	rings={token:true}
+	var needed={}
+	for x in range(cell.x-reach,cell.x+reach+1):
+		for z in range(cell.y-reach,cell.y+reach+1):
+			if maxi(abs(x),abs(z))<3 or maxi(abs(x),abs(z))>15: continue
+			var pos=Vector2i(x,z)
+			needed[pos]=true
+			if outskirts.has(pos): continue
+			var node=MultiMeshInstance3D.new()
+			var mm=MultiMesh.new()
+			mm.transform_format=MultiMesh.TRANSFORM_3D
+			mm.use_colors=true
+			var block_id=(x+16)*32+z+16
+			var green=block_id%17==0
+			var ids=[]
+			var items=[]
+			var center=Vector3(x*64,0,z*64)
+			items.append([center,Vector3(54,.31,54),"6a9953" if green else "aaa899"])
+			for i in 16:
+				var base=center+Vector3((i%4-1.5)*12.4,.19,(floori(i/4.0)-1.5)*12.4)
+				var id=10000+block_id*16+i
+				if green:
+					items.append([base+Vector3.UP*2,Vector3(.4,4,.4),"664f36"])
+					items.append([base+Vector3.UP*4.6,Vector3(5,4,5),"548349"])
+					continue
+				var floors=1+absi(hash(Vector2i(id,current)))%(10 if code=="ny" else 6)
+				var h=2.75*floors
+				var size=Vector3(11,h,10.5)
+				items.append([base+Vector3.UP*h*.5,size,WALL[id%8]])
+				items.append([base+Vector3.UP*h,Vector3(11.4,.35,10.9),"d2cbbd"])
+				for level in floors:
+					items.append([base+Vector3(0,1.4+level*2.75,0),Vector3(11.08,1.32,10.56),"455b6d80"])
+				register(id,Transform3D(Basis.IDENTITY,base),AABB(Vector3(-5.5,0,-5.25),size),floors,0,-1,"",false,false)
+				ids.append(id)
+			mm.mesh=BoxMesh.new()
+			mm.mesh.material=material
+			mm.instance_count=items.size()
+			for k in items.size():
+				mm.set_instance_transform(k,Transform3D(Basis.from_scale(items[k][1]),items[k][0]))
+				mm.set_instance_color(k,Color(items[k][2]))
+			node.multimesh=mm
+			world.add_child(node)
+			outskirts[pos]=node
+			outer_lots[pos]=ids
+	for pos in outskirts.keys():
+		if not needed.has(pos):
+			for id in outer_lots[pos]: property_nodes.erase(id)
+			outskirts[pos].queue_free()
+			outskirts.erase(pos)
+			outer_lots.erase(pos)
+
+var sites=[]
+var fraction=0.0
+var start_fraction=0.0
+var sim_time=0.0
+func site_part(parent,p,size,tint):
+	var node=MeshInstance3D.new()
+	var shape=BoxMesh.new()
+	shape.size=size
+	var mat=StandardMaterial3D.new()
+	mat.albedo_color=Color(tint)
+	shape.material=mat
+	node.mesh=shape
+	node.position=p
+	parent.add_child(node)
+	return node
+
+func add_site(base,angle,width,duration,left,count,public_work):
+	var root=Node3D.new()
+	world.add_child(root)
+	root.position=base
+	root.rotation.y=angle
+	site_part(root,Vector3(0,.31,0),Vector3(width-.3,.35,10),"827b72")
+	var decks=[]
+	for k in count:
+		var level=Node3D.new()
+		root.add_child(level)
+		level.position.y=k*2.75+.45
+		for a in [-.42,0,.42]:
+			for b in [-4,4]:
+				site_part(level,Vector3(width*a,1.31,b),Vector3(.45,2.62,.45),"a29d90")
+		site_part(level,Vector3(0,2.64,0),Vector3(width-.45,.24,9.65),"c7c0af")
+		decks.append(level)
+	var height=count*2.75+6
+	site_part(root,Vector3(4,height/2,4),Vector3(.74,height,.74),"e79419")
+	var boom=Node3D.new()
+	root.add_child(boom)
+	boom.position=Vector3(4,height,4)
+	site_part(boom,Vector3(-3,0,0),Vector3(15,.56,.66),"ffbc27")
+	site_part(boom,Vector3(3,-.5,0),Vector3(2,1,1.1),"656768")
+	var cable=site_part(boom,Vector3(-7,-2,0),Vector3(.07,1,.07),"383731")
+	var load_node=site_part(boom,Vector3(-7,-4,0),Vector3(1.2,.8,1),"ce8741")
+	sites.append([root,decks,boom,cable,load_node,duration,left,public_work])
+
+func animate_sites(_t):
+	if road_project:
+		var r=road_project
+		var length=r[5]*clampf((r[3]-r[4]+fraction-start_fraction)/(r[3]-start_fraction),0,1)
+		r[1].scale.x=maxf(.01,length)
+		r[1].position=Vector3(length*.5,.015,r[6]*.23)
+		r[2].position=Vector3(length,.05,r[6]*.23)
+	for entry in sites:
+		var delay=start_fraction if entry[7] else 0.0
+		var progress=clampf((entry[5]-entry[6]+fraction-delay)/(float(entry[5])-delay),0,1)
+		var decks=entry[1]
+		for k in decks.size():
+			var amount=clampf(progress*decks.size()-k,0,1)
+			decks[k].visible=amount>0
+			decks[k].scale.y=maxf(.001,amount)
+		entry[2].rotation.y=sin(sim_time*.57)*1.2
+		var length=(3+sin(sim_time*1.7)*1.6)
+		entry[3].scale.y=length
+		entry[3].position.y=-length*.5
+		entry[4].position.y=-length
+
+var road_project=[]
+func pave(segment,job,duration):
+	var a=Vector3(segment[1],.21,segment[2])
+	var b=Vector3(segment[3],.21,segment[4])
+	var dir=a.direction_to(b)
+	var mid=Geometry3D.get_closest_point_to_segment(Vector3.ZERO,a,b)
+	var end=mid+dir*minf(26,mid.distance_to(b))
+	var start=mid-dir*minf(26,mid.distance_to(a))
+	var distance=start.distance_to(end)
+	var root=Node3D.new()
+	world.add_child(root)
+	root.position=start
+	root.rotation.y=atan2(-dir.z,dir.x)
+	var path=site_part(root,Vector3.ZERO,Vector3(1,.08,segment[0]*.43),"2c3338")
+	var roller=Node3D.new()
+	root.add_child(roller)
+	site_part(roller,Vector3(0,.81,0),Vector3(2.7,1.16,1.74),"e69525")
+	site_part(roller,Vector3(-.52,1.86,0),Vector3(1.22,1.1,1.45),"374f60")
+	site_part(roller,Vector3(-.52,2.52,0),Vector3(1.44,.19,1.7),"ffc453")
+	site_part(roller,Vector3(1.18,.54,0),Vector3(1.17,.99,2),"68655e")
+	for n in range(0,int(distance),4):
+		site_part(root,Vector3(n,.31,0),Vector3(.51,.62,.51),"ee7425")
+		site_part(root,Vector3(n,.43,0),Vector3(.53,.13,.53),"fff3e1")
+	road_project=[root,path,roller,duration,job[1],distance,segment[0]]

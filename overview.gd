@@ -61,7 +61,10 @@ func handle(event,p):
 					if game.diagram:
 						game.choose_station(idx)
 						return
-					if game.origin!=-1: game.city.connect_bus(game.origin,idx)
+					if game.origin!=-1:
+						game.destination=idx
+						game.refresh()
+						return
 					elif idx==game.selected: game.zoom=true
 					game.origin=-1
 					game.selected=idx
@@ -119,15 +122,26 @@ func _draw():
 	var size=Vector2.ONE*22600*scale_factor
 	draw_texture_rect(map_texture,Rect2(MID+pan-size/2,size),false)
 	var city=game.city
+	var layer=game.layer
+	if layer:
+		for k in polygons.size():
+			var shape=PackedVector2Array()
+			for p in polygons[k]: shape.append(MID+pan+p*scale_factor)
+			if shape[0]==shape[-1]: shape.remove_at(shape.size()-1)
+			draw_colored_polygon(shape,Color(game.metrics.color(city,k,layer),.76))
 	if polygons.size():
 		var ring=PackedVector2Array()
 		for p in polygons[game.selected]: ring.append(MID+pan+p*scale_factor)
 		draw_polyline(ring,game.GOLD,2,true)
-	if game.atlas.has("rail"): subte()
+	if layer: pass
+	elif game.atlas.has("rail"): subte()
 	else:
 		for n in game.atlas.metro.size():
 			transport(game.atlas.metro[n],Color(PALETTE[n]),true)
 	for route in city.lines: transport(route,game.GOLD,false)
+	if game.origin>=0 and game.destination>=0:
+		draw_dashed_line(pin(game.origin),pin(game.destination),game.GOLD,4,7)
+		draw_circle(pin(game.destination),7,game.GOLD)
 	for link in game.rail.links:
 		if link[2]>0: draw_dashed_line(interchange(link[0]),interchange(link[1]),game.GOLD,3,6)
 		else:
@@ -141,9 +155,9 @@ func _draw():
 	for j in order:
 		var p=pin(j)
 		var d=city.b[j]
-		var value=[0,city.health[j],city.growth[j],d[1],d[0],d[2]][game.layer]
+		var value=game.metrics.label(city,j,layer)
 		var col=game.GOLD if j==game.selected else Color("d0e3de")
-		if game.layer: col=Color("f27151").lerp(game.MINT,(100-value if game.layer==3 else value)/100.0)
+		if layer: col=game.metrics.color(city,j,layer)
 		draw_circle(p,5,game.INK)
 		draw_circle(p,3.5,col)
 		var title=city.NAMES[j]+(" "+str(value) if game.layer else "")
@@ -156,9 +170,18 @@ func _draw():
 		labels[j]=rect
 		draw_rect(rect,game.GOLD if j==game.selected else Color("10222ce8"))
 		draw_string(ThemeDB.fallback_font,rect.position+Vector2(5,14),title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,game.INK if j==game.selected else col)
-	if game.atlas.has("rail"): subte_trains()
+	if game.atlas.has("rail") and not layer: subte_trains()
 	draw_rect(Rect2(0,598,875,37),game.INK)
-	draw_string(ThemeDB.fallback_font,Vector2(12,621),("Subte A · B · C · D · E · H" if game.city_id==0 else "Metro simulado")+"   /   Rueda para zoom · Arrastrá para explorar",HORIZONTAL_ALIGNMENT_LEFT,-1,14)
+	if layer:
+		var m=game.metrics
+		var legend=[[m.GREEN,"Bien"],[m.YELLOW,"Atención"],[m.RED,"Crítico"]]
+		if layer>=6: legend=[[m.BLUE,"Sube >1%"],[m.GREEN,"Sube ≤1%"],[m.YELLOW,"Estable"],[m.RED,"Baja"]]
+		if layer>=6 and m.previous.is_empty(): draw_string(ThemeDB.fallback_font,Vector2(16,622),"Avanzá un trimestre para medir la variación.",HORIZONTAL_ALIGNMENT_LEFT,-1,15)
+		else:
+			for n in legend.size():
+				draw_circle(Vector2(19+128*n,616),6,legend[n][0])
+				draw_string(ThemeDB.fallback_font,Vector2(31+128*n,621),legend[n][1],HORIZONTAL_ALIGNMENT_LEFT,-1,14)
+	else: draw_string(ThemeDB.fallback_font,Vector2(12,621),("Subte A · B · C · D · E · H" if game.city_id==0 else "Metro simulado")+"   /   Rueda para zoom · Arrastrá para explorar",HORIZONTAL_ALIGNMENT_LEFT,-1,14)
 	draw_string(ThemeDB.fallback_font,Vector2(576,621),"© OpenStreetMap contributors · ODbL",HORIZONTAL_ALIGNMENT_LEFT,-1,13)
 
 const COLORS=["49c9ff","ff5963","578fff","40ce89","c48bef","ffd849"]

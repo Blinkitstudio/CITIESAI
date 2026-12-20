@@ -68,3 +68,14 @@ Buenos Aires incorpora [límites barriales del GCBA](https://cdn.buenosaires.gob
 Abrí Subte o Metro desde la vista del barrio. Cada botón de línea muestra sus barrios. Pasá el cursor por una estación de Buenos Aires para leer su nombre. Arrastrá el mapa o usá la rueda para cambiar la escala. Seleccioná dos barrios y revisá el costo y plazo antes de iniciar la obra. El tramo punteado se habilita en dos a cuatro trimestres y suma 25 puntos de transporte a cada extremo, hasta un máximo de 100. Los tramos nuevos se dibujan de forma esquemática y se guardan por ciudad.
 
 Para verificar la continuidad de las calles y la construcción, ejecutá `godot --headless --script test_transit.gd --quit-after 3` y comprobá que aparezca PASS.
+
+## Recorrer y gestionar
+
+- La rueda controla el zoom. Arrastrá para recorrer el barrio y usá las señales verdes para ir a otro. El centro de cada escena tiene trazas adaptadas y la periferia se genera en cuadrícula. No es una réplica catastral ni una malla 3D continua entre barrios.
+- En San Nicolás, Esquina clásica y Metrobús tienen cámaras propias. Usá Parque para visitar el espacio verde de cada barrio. En Palermo aparece el Planetario y en Recoleta la Floralis. Son interpretaciones simplificadas, no ubicaciones exactas.
+- Un clic en un edificio abre su ficha. Los valores por unidad en USD, los estados de venta, los alquileres y la población son simulados. Las unidades nuevas permanecen inicialmente en manos del desarrollador. Los precios en gris son referencias para usos que no están presentes.
+- Barrio muestra servicios y obras. Movilidad permite previsualizar y confirmar líneas de bus. Gobierno reúne impuestos, régimen y comercio. Vecinos ofrece mensajes ficticios generados por reglas. Policía enfoca la patrulla. Los eventos de calle son representaciones ambientales y no estadísticas reales.
+- Indicadores muestra colores por barrio en Buenos Aires. Los mapas de variación requieren al menos un trimestre. Azul indica crecimiento superior al 1 %, verde un aumento menor, amarillo estabilidad y rojo caída. En delito el rojo identifica un índice de 55 o más. Las otras ciudades usan marcadores.
+- El reloj avanza un trimestre cada 90 segundos con la ventana activa. Se puede pausar, acelerar a 4× o saltar al cierre. La pausa detiene el avance de las obras y la economía. El tránsito ambiental sigue animado. El desarrollo privado, las obras de edificación y el asfaltado avanzan gradualmente. La prevención es un programa, sin edificio nuevo.
+
+La prueba `godot --headless --script test_gameplay.gd --quit-after 4` usa una sesión temporal sin guardado. Verifica reloj, pausa, construcción, pavimentación, locales, recuento de unidades y carga de manzanas.
