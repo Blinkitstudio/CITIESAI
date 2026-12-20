@@ -1,9 +1,9 @@
 extends Node2D
 
 const City = preload("res://city.gd")
-const INK = Color("142932")
-const MINT = Color("9cecbb")
-const GOLD = Color("ffd166")
+const INK = Color("0e1926")
+const MINT = Color("62e5c2")
+const GOLD = Color("ffcc72")
 const CODES=["ba","sp","ny","mx"]
 const CITIES=["Buenos Aires","São Paulo","Nueva York","CDMX"]
 var city_id=0
@@ -197,19 +197,57 @@ func plume(source,seed,dust=false):
 		draw_circle(pos+Vector2(3,wind*2),1+age*4,tint)
 
 
+func icon(parent,kind,x,y,tint):
+	var glyph=preload("res://pictogram.gd").new()
+	glyph.kind=kind
+	glyph.tint=tint
+	glyph.position=Vector2(x,y)
+	glyph.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(glyph)
+
 func button(x,y,w,title,action,off=false,highlight=false):
 	var btn=Button.new()
 	btn.position=Vector2(x,y)
 	btn.size=Vector2(w,34)
 	btn.text=title
 	btn.disabled=off
-	btn.add_theme_font_size_override("font_size",15)
+	btn.add_theme_font_size_override("font_size",14)
+	var floating=x<875 and y>=80
+	var tab_button=y==134
+	var primary=highlight and not tab_button
+	var glyph=-1
+	if y==95 and not diagram:
+		glyph={20:10,200:9,554:7,689:8}.get(x,-1)
+	if glyph>=0:
+		icon(btn,glyph,9,5,INK if primary else MINT)
+		btn.text="      "+title
+		btn.add_theme_font_size_override("font_size",13 if title.length()>16 else 14)
+	btn.add_theme_color_override("font_color",INK if primary else (MINT if highlight else Color("edf4f8")))
+	btn.add_theme_color_override("font_hover_color",Color.WHITE)
+	btn.add_theme_color_override("font_pressed_color",Color.WHITE)
 	var style=StyleBoxFlat.new()
-	style.bg_color=Color("276458") if highlight else Color("294550")
+	style.bg_color=MINT if primary else (Color("14463f") if highlight else (Color("101e2eed") if floating else Color("1b2d40")))
+	style.set_border_width_all(1)
+	style.border_color=Color("4d687d99") if floating else Color("2a4154")
+	if highlight: style.border_color=MINT if primary else Color("378a79")
+	if floating:
+		style.shadow_size=4
+		style.shadow_offset=Vector2(0,2)
+		style.shadow_color=Color("0713214a")
+	if y==750:
+		style.bg_color=Color("0e1926")
+		btn.add_theme_color_override("font_color",Color("a6becf"))
+	if y==85:
+		btn.add_theme_font_size_override("font_size",18)
+		style.bg_color=Color("132333")
+		style.border_color=Color("132333")
+	if diagram and y==95 and w==47:
+		style.bg_color=Color(overview.COLORS[int((x-312)/54)])
+		btn.add_theme_color_override("font_color",INK)
 	style.set_corner_radius_all(7)
 	btn.add_theme_stylebox_override("normal",style)
 	var hover_style=style.duplicate()
-	hover_style.bg_color=Color("357560") if highlight else Color("42636c")
+	hover_style.bg_color=Color("247968") if highlight else Color("31516b")
 	btn.add_theme_stylebox_override("hover",hover_style)
 	var disabled_style=style.duplicate()
 	disabled_style.bg_color=Color("20353d")
@@ -249,14 +287,14 @@ func _exit_tree():
 	save_game()
 
 func build_controls():
-	button(180,21,182,CITIES[city_id]+"  ▾",func(): menu.popup(Rect2i(180,56,195,0)))
+	button(174,21,186,CITIES[city_id]+"  ▾",func(): menu.popup(Rect2i(180,56,195,0)))
 	button(900,85,355,city.NAMES[selected]+"  ▾",func(): districts.popup(Rect2i(890,120,355,480)))
 	if not diagram: button(331,95,212,SEASONS[season]+"  ·  "+["Ciclo automático","Día fijo","Noche fija"][clock_mode],func(): clock_mode=(clock_mode+1)%3)
 	var end=city.ending()!=""
 	var j=selected
 	button(1032,19,72,"Pausa" if speed else "Seguir",func(): speed=0 if speed else 1,end)
 	button(1110,19,55,str(speed)+"×",func(): speed=4 if speed==1 else 1,end)
-	button(1171,19,94,"Fin trim.",step,end,true)
+	button(1171,19,94,"Cerrar trim.",step,end,true).tooltip_text="Avanzar al próximo trimestre"
 	button(689,95,166,"Mapa general" if zoom else "Ver barrio 3D",func(): change_view(not zoom,false))
 	if diagram:
 		button(20,95,146,"Mapa general",func(): change_view(false,false))
@@ -306,9 +344,10 @@ func build_controls():
 			var ctrl=button(900,451+row*54,355,"",project.bind(k),not city.available(j,k))
 			ctrl.size.y=49
 			ctrl.tooltip_text=["+15 transporte y menor desgaste.","−8 delito y menor desgaste. Cuesta $1 millón por trimestre.","","+12 educación.","−10 delito.","+32 de estado antes del desgaste."][k]
-			caption(ctrl,title,12,3,15,Color.WHITE)
+			icon(ctrl,k,12,12,Color("68899e") if ctrl.disabled else [Color("8ccaff"),MINT,GOLD,Color("c4b1fc"),Color("ffab88"),GOLD][k])
+			caption(ctrl,title,48,3,15,Color.WHITE)
 			caption(ctrl,"Hecho" if built else "$%d M"%city.COST[k],277,4,15,GOLD)
-			caption(ctrl,["Transporte +15","Delito −8  ·  $1 M por trimestre","","Educación +12","Delito −10","Estado +32"][k],12,25,13,Color("bdd0d0"))
+			caption(ctrl,["Transporte +15","Delito −8  ·  $1 M por trimestre","","Educación +12","Delito −10","Estado +32"][k],48,25,12,Color("b6cada"))
 			if not built: caption(ctrl,["2 trim.","2 trim.","","2 trim.","1 trim.","1 trim."][k],277,25,13,Color("bdd0d0"))
 			row+=1
 	elif tab==1:
@@ -480,14 +519,22 @@ func guide():
 		var title=city.NAMES[target]
 		var width=ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+42
 		var rect=Rect2(clampf(pos.x-width/2,6,869-width),pos.y-44,width,25)
+		if urban.code=="ba" and urban.current==31:
+			var center=urban.screen(Vector3.ZERO)
+			var tip=urban.screen(Vector3.UP*66)
+			if rect.intersects(Rect2(tip.x-22,tip.y,44,center.y-tip.y)):
+				rect.position.x=center.x-width-26 if pos.x<center.x else center.x+26
+				if rect.position.x<6 or rect.end.x>869: continue
+				pos.x=clampf(pos.x,rect.position.x+10,rect.end.x-10)
 		var blocked=false
 		for old in signs.values():
 			if rect.grow(4).intersects(old): blocked=true
 		if blocked: continue
 		signs[target]=rect
 		draw_line(pos,pos-Vector2(0,20),INK,3)
-		draw_rect(rect,Color("155348"))
-		draw_rect(rect,Color("e5f5dc"),false,1.5)
+		draw_rect(rect.grow(2),Color("0d182857"))
+		draw_rect(rect,Color("104943f5"))
+		draw_rect(rect,Color("a1ebcc"),false,1)
 		txt(rect.position.x+8,rect.position.y+18,title,14)
 		var arrow=rect.end-Vector2(16,12)
 		draw_line(arrow-dir*7,arrow+dir*7,Color.WHITE,2,true)
@@ -496,6 +543,12 @@ func guide():
 func _draw():
 	atmosphere()
 	draw_rect(Rect2(0,0,1280,800),INK)
+	draw_rect(Rect2(875,76,405,724),Color("132333"))
+	draw_line(Vector2(875,76),Vector2(875,800),Color("30445a"),2)
+	draw_line(Vector2(0,75),Vector2(1280,75),Color("30445a"))
+	draw_line(Vector2(0,712),Vector2(875,712),Color("30445a"))
+	for x in [375,502,678,888,1015]:
+		draw_line(Vector2(x,19),Vector2(x,54),Color("293e51"))
 	if zoom:
 		urban.light(elapsed,night,dusk)
 		draw_texture(urban.get_texture(),Vector2(0,76))
@@ -515,13 +568,17 @@ func _draw():
 			if Rect2(10,135,850,530).has_point(point):
 				draw_circle(point,8,INK)
 				draw_circle(point,5,GOLD)
-		draw_rect(Rect2(9,672,410,28),Color("122630de"))
+		draw_rect(Rect2(9,672,410,28),Color("0c1b2cdb"))
 		txt(16,691,"© OpenStreetMap contributors · ODbL   /   Rueda y arrastre",13)
-	txt(24,47,"CITIES AI",28,MINT)
+	for k in 3:
+		var h=[17,31,24][k]
+		draw_rect(Rect2(20+k*9,52-h,7,h),[Color("4fa4bc"),MINT,Color("47b598")][k])
+	txt(56,47,"CITIES",24,Color("f4f7fc"))
+	txt(132,47,"AI",24,MINT)
 	draw_rect(Rect2(390,63,604,4),Color("36484a"))
 	draw_rect(Rect2(390,63,604*progress,4),MINT)
 	for spec in [[390,"Trimestre","%d de 16"%mini(16,city.q+1),Color.WHITE],[523,"Caja municipal","$%d M"%city.cash,GOLD],[702,"Saldo por trimestre","%+d M"%city.income(),MINT if city.income()>=0 else GOLD],[906,"Aprobación","%d%%"%city.score(),MINT]]:
-		txt(spec[0],29,spec[1],13,Color("b9cdcf"))
+		txt(spec[0],29,spec[1],13,Color("a4bcd0"))
 		txt(spec[0],54,spec[2],20,spec[3])
 	if diagram:
 		txt(900,150,"Transporte del barrio    %d / 100"%city.b[selected][2],16)
@@ -529,7 +586,7 @@ func _draw():
 		return
 	var j=selected
 	var d=city.b[j]
-	var muted=Color("b1c9cc")
+	var muted=Color("a3bbcf")
 	if feed:
 		txt(900,161,"Vecinos",24,MINT)
 		txt(900,187,"Publicaciones simuladas · Clic para ir al barrio",14)
@@ -538,29 +595,32 @@ func _draw():
 		draw_property()
 		return
 	if tab==0:
-		txt(900,194,"ÍNDICES DEL BARRIO    /    0 A 100",13,muted)
+		txt(900,194,"ÍNDICES DEL BARRIO",13,muted)
+		txt(1184,194,"0 — 100",13,muted)
+		draw_line(Vector2(900,398),Vector2(1255,398),Color("304456"))
 		var items=[["Educación",d[0]],["Transporte",d[2]],["Estado urbano",city.health[j]],["Delito",d[1]],["Desarrollo",city.growth[j]],["Inversión",city.investment[j]]]
 		for i in items.size():
 			var x=900+186*(i%2)
 			var y=222+floori(i/2.0)*43
 			var value=items[i][1]
-			var tint=Color("ffab87") if i==3 else MINT
+			var tint=[Color("c4b1fc"),Color("8ccaff"),MINT,Color("ff957c"),MINT,GOLD][i]
 			txt(x,y,items[i][0],14)
 			txt(x+133,y,value,15,tint)
-			draw_rect(Rect2(x,y+7,161,5),Color("304952"))
+			draw_rect(Rect2(x,y+7,161,5),Color("304456"))
 			draw_rect(Rect2(x,y+7,1.61*value,5),tint)
 		txt(900,343,"En delito, un valor más bajo es mejor.",14,muted)
 		txt(900,370,"Vivienda %d   Oficinas %d   Industria %d"%city.activity[j],14)
 		if city.projects.has(j):
 			var proj=city.projects[j]
 			txt(900,392,city.SECTOR[proj[0]]+" en obra · %d trim. restantes"%proj[1],14,GOLD)
-		var status="Inversión pública   /   costo y plazo"
+		var status="Inversión pública"
 		if city.jobs.has(j):
 			var job=city.jobs[j]
 			var duration=city.TIME[job[0]]
 			var pct=clampi(int(100*(duration-job[1]+progress-starts.get(j,0.0))/(duration-starts.get(j,0.0))),0,99)
 			status=city.JOB[job[0]]+"   ·   %d%% completado"%pct
-		txt(900,430,status,17,MINT)
+		txt(900,430,status,18,Color.WHITE)
+		if not city.jobs.has(j): txt(1148,429,"Costo y plazo",14,muted)
 	elif tab==1:
 		txt(900,209,"Nueva línea de bus",22,MINT)
 		txt(900,244,"Origen    "+city.NAMES[j],16)
@@ -584,8 +644,9 @@ func _draw():
 		txt(900,558,"Cada pacto aporta $6 millones por trimestre.",14,muted)
 		txt(900,650,"Costo local en "+city.NAMES[5],14,muted)
 		txt(900,675,"−1 de transporte por pacto y trimestre.",14,muted)
-	txt(24,745,city.ending() if city.ending() else ("Elegí destino desde "+city.NAMES[origin] if origin!=-1 and destination<0 else city.news),17,MINT,830)
-	txt(24,778,"$1 M = un millón   ·   Clic en un edificio para ver su ficha   ·   1 trimestre = 90 segundos a 1×",14,muted)
+	draw_circle(Vector2(21,739),4,MINT)
+	txt(36,745,city.ending() if city.ending() else ("Elegí destino desde "+city.NAMES[origin] if origin!=-1 and destination<0 else city.news),17,MINT,830)
+	txt(36,778,"$1 M = un millón   ·   Clic en un edificio para ver su ficha   ·   1 trimestre = 90 segundos a 1×",14,muted)
 
 func transit_panel():
 	txt(900,195,"AMPLIAR LA RED",15,MINT)
@@ -611,7 +672,8 @@ func transit_panel():
 			txt(900,y,city.NAMES[link[0]]+" — "+city.NAMES[link[1]],15,Color.WHITE,355)
 			y+=20
 			txt(900,y,"En servicio" if link[2]==0 else "En obra · faltan %d T"%link[2],14,GOLD)
-	txt(24,745,city.ending() if city.ending() else (city.news if rail.links else "Ampliá la red seleccionando dos barrios sobre el mapa."),17,MINT,830)
+	draw_circle(Vector2(21,739),4,MINT)
+	txt(36,745,city.ending() if city.ending() else (city.news if rail.links else "Ampliá la red seleccionando dos barrios sobre el mapa."),17,MINT,830)
 	txt(24,777,"Elegí una línea para ver sus barrios. Los tramos punteados están en obra.",15)
 
 func toggle_feed():

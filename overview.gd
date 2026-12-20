@@ -114,8 +114,24 @@ func subte_trains():
 				draw_line(at-dir*4,at+dir*4,Color("102029"),7)
 				draw_line(at-dir*3,at+dir*3,Color.WHITE,4)
 
+func cartography():
+	for x in range(0,875,38):
+		draw_line(Vector2(x,0),Vector2(x,635),Color("30485b48"))
+	for y in range(0,635,38):
+		draw_line(Vector2(0,y),Vector2(875,y),Color("30485b48"))
+	var length=1000 if scale_factor<.09 else 500
+	var dx=length*scale_factor
+	var x=858-dx
+	draw_rect(Rect2(x-16,542,dx+28,43),Color("0c192ae0"))
+	draw_line(Vector2(x,574),Vector2(858,574),Color.WHITE,2)
+	for edge in [x,858]: draw_line(Vector2(edge,569),Vector2(edge,576),Color.WHITE,1.5)
+	draw_string(ThemeDB.fallback_font,Vector2(x-8,564),"1 km" if length==1000 else "500 m",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
+	draw_circle(Vector2(837,99),22,Color("101c2dec"))
+	draw_colored_polygon(PackedVector2Array([Vector2(837,80),Vector2(845,104),Vector2(837,99),Vector2(829,104)]),game.MINT)
+	draw_string(ThemeDB.fallback_font,Vector2(832,116),"N",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color.WHITE)
+
 func _draw():
-	draw_rect(Rect2(0,0,875,635),Color("142932"))
+	draw_rect(Rect2(0,0,875,635),Color("112131"))
 	if game.diagram:
 		draw_diagram()
 		return
@@ -128,7 +144,9 @@ func _draw():
 			var shape=PackedVector2Array()
 			for p in polygons[k]: shape.append(MID+pan+p*scale_factor)
 			if shape[0]==shape[-1]: shape.remove_at(shape.size()-1)
-			draw_colored_polygon(shape,Color(game.metrics.color(city,k,layer),.76))
+			draw_colored_polygon(shape,Color(game.metrics.color(city,k,layer),.66))
+			shape.append(shape[0])
+			draw_polyline(shape,Color("0f2239c9"),1.35,true)
 	if polygons.size():
 		var ring=PackedVector2Array()
 		for p in polygons[game.selected]: ring.append(MID+pan+p*scale_factor)
@@ -163,14 +181,16 @@ func _draw():
 		var title=city.NAMES[j]+(" "+str(value) if game.layer else "")
 		var w=ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+10
 		var rect=Rect2(p+Vector2(-w/2,-24),Vector2(w,19))
+		if not Rect2(3,55,869,540).encloses(rect): continue
 		var free=true
 		for prev in labels.values():
 			if rect.intersects(prev): free=false
 		if not free: continue
 		labels[j]=rect
-		draw_rect(rect,game.GOLD if j==game.selected else Color("10222ce8"))
-		draw_string(ThemeDB.fallback_font,rect.position+Vector2(5,14),title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,game.INK if j==game.selected else col)
+		draw_rect(rect,game.GOLD if j==game.selected else Color("0a1828ef"))
+		draw_string(ThemeDB.fallback_font,rect.position+Vector2(5,14),title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,game.INK if j==game.selected else Color("f4f8ff"))
 	if game.atlas.has("rail") and not layer: subte_trains()
+	cartography()
 	draw_rect(Rect2(0,598,875,37),game.INK)
 	if layer:
 		var m=game.metrics
@@ -229,7 +249,7 @@ func draw_diagram():
 	labels.clear()
 	var span=Vector2.ONE*22600*scale_factor
 	draw_texture_rect(map_texture,Rect2(MID+pan-span/2,span),false)
-	draw_rect(Rect2(0,0,875,635),Color("08182036"))
+	draw_rect(Rect2(0,0,875,635),Color("06142722"))
 	var active={}
 	var paths=[]
 	var hover=""
@@ -262,8 +282,8 @@ func draw_diagram():
 				if q.distance_to(cursor)<distance:
 					hover=rail.title(i)+"  ·  "+stop[2]
 					distance=q.distance_to(cursor)
-				draw_circle(q,3.2,Color("112632"))
-				draw_circle(q,2.1,Color.WHITE)
+				draw_circle(q,3.5,Color("112632"))
+				draw_circle(q,2.35,Color.WHITE)
 		train(path,game.elapsed*(5.0 if game.city_id==0 else .38)+i*7)
 	for link in rail.links:
 		var a=interchange(link[0])
@@ -304,6 +324,7 @@ func draw_diagram():
 		if p.distance_to(rect.get_center())>26: draw_line(p,rect.get_center(),col,1)
 		draw_rect(rect,game.GOLD if chosen else Color("0d232ee8"))
 		draw_string(font,rect.position+Vector2(5,14),name,HORIZONTAL_ALIGNMENT_LEFT,-1,size,game.INK if chosen else (Color.WHITE if active.has(j) else Color("bdd1d3")))
+	cartography()
 	draw_rect(Rect2(0,595,875,40),Color("102029"))
 	for i in game.atlas.metro.size():
 		var pos=Vector2(24+i*38,614)

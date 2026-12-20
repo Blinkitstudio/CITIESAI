@@ -1,6 +1,7 @@
 extends SubViewport
 
 const Corner=preload("res://esquina.gd")
+var atmosphere_map=preload("res://atmosfera.gd").new()
 var camera=Camera3D.new()
 var sun=DirectionalLight3D.new()
 var env=Environment.new()
@@ -20,48 +21,24 @@ func _init():
 	size=Vector2i(875,635)
 	own_world_3d=true
 	render_target_update_mode=SubViewport.UPDATE_ONCE
-	msaa_3d=Viewport.MSAA_2X
+	msaa_3d=Viewport.MSAA_4X
 	add_child(world)
 	add_child(camera)
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect=Camera3D.KEEP_WIDTH
 	camera.far=1800
 	add_child(sun)
-	sun.rotation_degrees=Vector3(-46,-32,0)
+	sun.rotation_degrees=Vector3(-48,-40,0)
 	sun.shadow_enabled=true
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance=430
-	sun.shadow_normal_bias=0.45
+	sun.directional_shadow_max_distance=1320
+	sun.shadow_normal_bias=.32
+	sun.shadow_blur=1.3
 	env.background_mode=Environment.BG_COLOR
 	env.background_color=Color("577f89")
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	camera.environment=env
-	material.shader=Shader.new()
-	material.shader.code="""shader_type spatial;
-uniform float night;
-uniform float snow;
-varying vec3 wp;
-varying float up;
-void vertex(){
- wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
- up=(MODEL_NORMAL_MATRIX*NORMAL).y;
-}
-void fragment(){
- vec3 c=COLOR.rgb;
- float grit=fract(sin(dot(floor(wp*5.),vec3(17.21,91.17,4.37)))*437.27);
- ALBEDO=c*(0.91+0.14*grit);
- if (COLOR.a<0.65) {
-  float reflection=0.5+0.5*sin(wp.x*0.7+wp.z*0.52+wp.y*0.19);
-  ALBEDO=mix(c,vec3(.36,.53,.63),reflection*.48);
-  ROUGHNESS=.29;
- }
- if(COLOR.a<0.65){
-  float on=step(0.38,fract(sin(dot(floor(wp*0.45),vec3(44.,7.,37.)))*57.));
-  EMISSION=vec3(1.,0.64,0.26)*night*on;
- }else if(up>0.9 && COLOR.a>0.95){
-  ALBEDO=mix(ALBEDO,vec3(0.84,0.87,0.9),snow*0.82);
- }
-}"""
+	material.shader=preload("res://ciudad.gdshader")
 	foliage.shader=Shader.new()
 	foliage.shader.code="""shader_type spatial;
 uniform float clock;
@@ -69,7 +46,11 @@ void vertex(){
  vec3 w=MODEL_MATRIX[3].xyz;
  VERTEX.x+=sin(clock*1.7+w.x*.4+w.z*.3)*.045*(VERTEX.y+0.6);
 }
-void fragment(){ALBEDO=COLOR.rgb;}"""
+void fragment(){
+	float lightness=smoothstep(-.45,.4,NORMAL.y);
+	ALBEDO=COLOR.rgb*mix(vec3(.58,.69,.70),vec3(1.11,1.09,.87),lightness);
+	ROUGHNESS=.94;
+}"""
 
 func point(j):
 	return Vector3((j%3-1)*46,0,(floori(j/3.0)-1)*46)
@@ -82,10 +63,10 @@ func light(t,night,dusk):
 	life.update(t)
 	animate_sites(t)
 	move_traffic(t)
-	sun.light_energy=0.92-night*0.84
-	sun.light_color=Color("fff0d6").lerp(Color("ff9c59"),dusk)
-	env.ambient_light_color=Color("d9e4f3").lerp(Color("6485ba"),night)
-	env.ambient_light_energy=0.49-night*0.06
+	sun.light_energy=.73-night*.64
+	sun.light_color=Color("ffe2bb").lerp(Color("ff9c59"),dusk)
+	env.ambient_light_color=Color("e1ecff").lerp(Color("6d91cd"),night)
+	env.ambient_light_energy=.52-night*.16
 	material.set_shader_parameter("night",night)
 	foliage.set_shader_parameter("clock",t)
 	render_target_update_mode=SubViewport.UPDATE_ONCE
@@ -145,6 +126,13 @@ func building(floors,variant):
 		solid(Vector3(0,2.36 if bus else 1.83,0),Vector3(length if bus else 2.55,.16,2.18 if bus else 1.66),"f0eee6" if bus else tint)
 		for a in [-1,1]:
 			solid(Vector3(length*.34*a,.45,0),Vector3(.74,.66,2.32 if bus else 1.93),"232d31")
+		for side in [-1,1]:
+			solid(Vector3(length*.5,.85,.64*side),Vector3(.12,.21,.4),"ffecb4b0")
+			solid(Vector3(-length*.5,.85,.64*side),Vector3(.12,.23,.35),"fd4735b0")
+			if not bus:
+				solid(Vector3(.16,1.42,side*.826),Vector3(.13,.75,.08),tint)
+				for x in [-1.43,1.43]:
+					solid(Vector3(x,.45,side*.988),Vector3(.38,.41,.09),"a6aaa9")
 		if bus:
 			for side in [-1,1]:
 				solid(Vector3(0,.94,side*1.12),Vector3(9.42,.2,.08),"f6edce")
@@ -164,8 +152,19 @@ func building(floors,variant):
 		solid(Vector3(0,h+0.2,0),Vector3(9.9,0.14,8.9),"656563")
 		solid(Vector3(-2,h+0.85,-1),Vector3(3,1.4,3),facade)
 		solid(Vector3(-2,h+1.6,-1),Vector3(3.3,0.16,3.3),trim)
-		for a in [1,2]:
-			solid(Vector3(2,h+0.53,a*2-3),Vector3(1.6,0.7,1.3),"b2b5ae")
+		for side in [-1,1]:
+			solid(Vector3(0,h+.43,side*4.34),Vector3(10,.4,.19),trim)
+			solid(Vector3(side*4.91,h+.43,0),Vector3(.19,.4,8.8),trim)
+		if variant%3==0:
+			solid(Vector3(1.7,h+.38,1.1),Vector3(4.3,.26,2.4),"516344")
+			for i in 3: solid(Vector3(.2+i*1.38,h+.75,1.1),Vector3(.95,.55,1.2),"60925b")
+		elif variant%3==1:
+			for i in 3:
+				solid(Vector3(2,h+.53,i*1.3-1.5),Vector3(3.1,.22,1.18),"3d6078")
+		else:
+			for a in [1,2]:
+				solid(Vector3(2,h+0.53,a*2-3),Vector3(1.6,0.7,1.3),"b2b5ae")
+				solid(Vector3(2,h+.91,a*2-3),Vector3(1.13,.06,.82),"555b5c")
 	if floors>0 and variant!=9:
 		if code=="ny":
 			solid(Vector3(-2,h+2.8,-1),Vector3(2.5,2.7,2.5),"735346")
@@ -205,6 +204,10 @@ func building(floors,variant):
 				var width=2.16 if variant==8 else (1.78 if variant%2 else 1.32)
 				solid(at-Vector3.UP*(0.26 if door else 0.),across*width+out.abs()*.11+Vector3.UP*(2.52 if door else 1.58),"30475980")
 				solid(at+Vector3.UP*0.89,across*(width+0.22)+out.abs()*.24+Vector3.UP*.15,trim)
+			if side in [0,1] and f>0 and variant%3==2:
+				solid(base+out*.83-Vector3.UP*.22,across*4.65+out.abs()*.08+Vector3.UP*.06,"253844")
+				for rail in [-2.,-1.,0.,1.,2.]:
+					solid(base+out*.84+across*rail-Vector3.UP*.51,Vector3(.055,.62,.055),"334249")
 			if heritage=="madrid" and side==0 and f>0:
 				for x in [-3.34,-1.12,1.12,3.34]:
 					solid(base+Vector3(x,-.56,.48),Vector3(1.7,.45,.09),"343335")
@@ -226,10 +229,25 @@ func building(floors,variant):
 	return mesh
 
 func tree(p):
-	box(p+Vector3.UP*1.6,Vector3(.38,3.2,.38),"604831")
-	var tint=Color(["477437","bf7329","829895","6a9b46"][season]).lightened(rng.randf_range(-.12,.14))
-	for n in 3:
-		box(p+Vector3(rng.randf_range(-1,1),3.1+n*.6,rng.randf_range(-.9,.9)),Vector3(3.2,3.6,3.2),tint,"tree")
+	atmosphere_map.stamp(p,4.1,0,175)
+	var seed_value=absf(sin(p.x*6.7+p.z*1.761))
+	var height=3.1+seed_value*1.75
+	box(p+Vector3.UP*height*.43,Vector3(.31,height*.86,.31),"594332")
+	var tint=Color(["408551","c47737","597c74","57a056"][season]).lightened(rng.randf_range(-.16,.13))
+	for n in 5:
+		var angle=n*2.4+seed_value
+		var r=1.25 if n<4 else .1
+		var offset=Vector3(cos(angle)*r,height+n*.42,sin(angle)*r)
+		var w=2.45+seed_value*.85
+		box(p+offset,Vector3(w,2.8+seed_value,w),tint.lightened(.045*n),"tree")
+
+func street_lamp(p,facing):
+	box(p+Vector3.UP*2.65,Vector3(.14,5.3,.14),"28373b")
+	box(p+Vector3.UP*.49,Vector3(.29,1,.29),"273239")
+	var tip=p+facing*1.3
+	oriented(p+facing*.65+Vector3.UP*5.2,Vector3(1.5,.13,.15),"34424b",atan2(-facing.z,facing.x))
+	box(tip+Vector3.UP*5.14,Vector3(.66,.24,.62),"ffe3a5b0")
+	atmosphere_map.stamp(tip,9,1,215)
 
 var heritage=""
 var initial_boca=false
@@ -386,6 +404,7 @@ func rebuild(city,selected,zoom):
 	var roads=scenes[j][0]
 	exits=street_exits(j,roads,scenes[j][2])
 	var lots=scenes[j][1]
+	atmosphere_map.begin()
 	district_grid()
 	park.prepare(self,j,lots)
 	park.park()
@@ -405,6 +424,14 @@ func rebuild(city,selected,zoom):
 		var mid=(a+b)*.5
 		oriented(mid,Vector3(length+3,.14,w+4),"bfb8a9",angle)
 		oriented(mid+Vector3.UP*.09,Vector3(length+1,.07,w),"414851d0",angle)
+		if length>22 and mid.length()<185:
+			var side=Vector3(-direction.z,0,direction.x)
+			for k in range(10,int(length-6),21):
+				var center=a+direction*k
+				var sign_side=1 if k%2 else -1
+				street_lamp(center+side*sign_side*(w*.5+1.35),-side*sign_side)
+				if k%3==1 and center.length()>21:
+					tree(center-side*sign_side*(w*.5+1.6))
 		if length>15:
 			for k in range(3,int(length-2),6):
 				oriented(a+direction*k+Vector3.UP*.15,Vector3(2.6,.024,.15),"ebe1bdd0",angle)
@@ -416,14 +443,49 @@ func rebuild(city,selected,zoom):
 		var width=joins[tip]
 		box(tip+Vector3.UP*.094,Vector3(width,.075,width),"414851d0","junction")
 	if central:
+		for x in [-24,24]:
+			for z in [-69,0,69]:
+				for side in [-1,1]:
+					for stripe in range(-3,4):
+						box(Vector3(x+stripe*.89,.188,z+side*6.6),Vector3(.5,.035,2.25),"e3ded0d0")
+					var pole=Vector3(x+side*4.45,0,z+side*5.65)
+					box(pole+Vector3.UP*1.9,Vector3(.14,3.8,.14),"31383d")
+					box(pole+Vector3.UP*3.68,Vector3(.46,1.18,.46),"25292b")
+					box(pole+Vector3(0,3.37,.26),Vector3(.27,.24,.1),"51e399b0")
+		for side in [-1,1]:
+			for i in range(4,150,5):
+				if i<20: continue
+				var center=Vector3(side*13.3,0,side*i)
+				box(center+Vector3.UP*.34,Vector3(1.35,.64,4.65),"477b47")
+				if i%3==0: street_lamp(center+Vector3(side*3.5,0,0),Vector3(side,0,0))
+			for i in range(4,150,4):
+				if i<20: continue
+				var center=Vector3(-side*8,0,side*i)
+				if i%3: tree(center)
+				else: street_lamp(center,Vector3(side,0,0))
+		for x in [-4,4]:
+			for z in [-4,4]: atmosphere_map.stamp(Vector3(x,0,z),9,1,245)
 		box(Vector3(0,.23,0),Vector3(13,.3,12),"d2cebe")
-		box(Vector3(0,.76,0),Vector3(10,1,10),"f2eee2")
-		for k in 32:
-			var w=6.2-k*.08
-			box(Vector3(0,2+k*1.85,0),Vector3(w,1.88,w),"f9f2de")
-		for k in 8:
-			var w=3.7-k*.45
-			box(Vector3(0,60.7+k*.65,0),Vector3(w,.68,w),"ece4d1")
+		for i in 4:
+			box(Vector3(0,.48+i*.24,0),Vector3(11.8-i*1.02,.26,11.8-i*1.02),"ddd7c3")
+		box(Vector3(0,2.42,3.13),Vector3(1.48,2.32,.29),"50483e")
+		var monument=MeshInstance3D.new()
+		if not cache.has("obelisco"):
+			begin_mesh()
+			for section in [[1.22,60.4,3.1,1.85],[60.4,65.7,1.85,.01]]:
+				var start=vertices.size()
+				solid(Vector3.UP*(section[0]+section[1])*.5,Vector3(2,section[1]-section[0],2),"ede4d3bf")
+				for i in range(start,vertices.size()):
+					var radius=section[3] if vertices[i].y>section[0]+.1 else section[2]
+					vertices[i]*=Vector3(radius,1,radius)
+					if normals[i].y==0:
+						normals[i]=(normals[i]+Vector3.UP*(section[2]-section[3])/(section[1]-section[0])).normalized()
+			finish_mesh("obelisco")
+		monument.mesh=cache["obelisco"]
+		world.add_child(monument)
+		for sign_side in [-1,1]:
+			box(Vector3(sign_side*1.89,58.7,0),Vector3(.16,1.4,.9),"263039")
+			box(Vector3(0,58.7,sign_side*1.89),Vector3(.9,1.4,.16),"263039")
 		for direction in [-1,1]:
 			var x=direction*4.5
 			var road=Vector3(x,.17,direction*102)
@@ -493,6 +555,7 @@ func rebuild(city,selected,zoom):
 				floors=1
 				variant=10
 			elif floors>=2 and n%3==0: variant=11
+			atmosphere_map.stamp(base,10,0,222)
 			var block=MeshInstance3D.new()
 			var yaw=corner_yaw(base,angle,roads) if sector<0 and n!=6 and n!=8 else null
 			if central and n==2: yaw=PI*.5
@@ -521,6 +584,7 @@ func rebuild(city,selected,zoom):
 				clouds.append([chimney+Vector3.UP*1.2,false])
 		if n%4==1: tree(base+Vector3(4.6,0,5.4).rotated(Vector3.UP,angle))
 		if w[0]: oriented(base+Vector3(0,.23,5.3).rotated(Vector3.UP,angle),Vector3(10,.07,.65),"d2cfc4",angle)
+	atmosphere_map.upload(material)
 	for group in parts:
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
